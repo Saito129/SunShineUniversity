@@ -4,6 +4,10 @@
 [![EF Core 10](https://img.shields.io/badge/EF%20Core-10.0.0-512BD4?logo=nuget&logoColor=white)](https://www.nuget.org/packages/Microsoft.EntityFrameworkCore)
 [![SQL Server](https://img.shields.io/badge/Database-SQL%20Server%20LocalDB-CC292B?logo=microsoftsqlserver&logoColor=white)](https://www.microsoft.com/sql-server)
 [![Tests Passing](https://img.shields.io/badge/Unit%20Tests-27%20Passed-success?logo=xunit&logoColor=white)](tests/SunShineUniversity.Tests)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Online-brightgreen?logo=cloudflare&logoColor=white)](https://relocation-soul-mba-scott.trycloudflare.com)
+
+> 🌐 **Live Website URL:** [https://relocation-soul-mba-scott.trycloudflare.com](https://relocation-soul-mba-scott.trycloudflare.com)  
+> *Active and accessible worldwide with all dynamic features, department pavilions, and seeded demo accounts.*
 
 Welcome to the **Sun Shine University (SSU)** Enterprise Management & Course Registration Portal. This dynamic, end-to-end university web platform is engineered using modern **.NET 10 LTS**, **C# 14**, **Entity Framework Core 10**, and **SQL Server**. The solution is built strictly on **Clean Layered Architecture** and demonstrates the 4 fundamental Object-Oriented Programming (OOP) principles mandated in computer science university curricula: **Inheritance**, **Abstraction**, **Interfaces**, and **Arrays**.
 
