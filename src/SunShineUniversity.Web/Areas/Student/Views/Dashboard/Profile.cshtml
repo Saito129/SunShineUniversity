@@ -1,0 +1,109 @@
+@model Student
+@{
+    ViewData["Title"] = "Student Profile - SSU";
+    Layout = "_StudentLayout";
+}
+
+<div class="mb-4">
+    <h2 class="fw-bold text-dark mb-0">Student Profile & Academic Standing</h2>
+    <p class="text-muted small mb-0">Official Student Record • Sun Shine University</p>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <!-- PROFILE SUMMARY CARD -->
+        <div class="card ssu-card p-4 border text-center mb-4">
+            <div class="mx-auto mb-3 bg-primary text-white rounded-circle d-flex align-items-center justify-content-center shadow" style="width: 88px; height: 88px;">
+                <span class="fs-1 fw-bold">@Model.FullName[0]</span>
+            </div>
+            <h4 class="fw-bold mb-1">@Model.FullName</h4>
+            <div class="badge badge-gold px-3 py-1 mb-2">@Model.StudentNumber</div>
+            <div class="text-muted small mb-3">@Model.Programme?.Name</div>
+
+            <div class="bg-light p-3 rounded text-start small mb-3">
+                <div class="d-flex justify-content-between py-1 border-bottom">
+                    <span class="text-muted">Admission Year:</span>
+                    <span class="fw-bold">@Model.AdmissionYear</span>
+                </div>
+                <div class="d-flex justify-content-between py-1 border-bottom">
+                    <span class="text-muted">Current Semester:</span>
+                    <span class="fw-bold">Semester @Model.CurrentSemester</span>
+                </div>
+                <div class="d-flex justify-content-between py-1 border-bottom">
+                    <span class="text-muted">Academic Standing:</span>
+                    <span class="badge bg-success">@Model.StudentStatus</span>
+                </div>
+                <div class="d-flex justify-content-between py-1 border-bottom">
+                    <span class="text-muted">Cumulative GPA:</span>
+                    <span class="fw-bold text-primary">@Model.CGPA.ToString("0.00")</span>
+                </div>
+                <div class="d-flex justify-content-between py-1">
+                    <span class="text-muted">Earned Credits:</span>
+                    <span class="fw-bold">@Model.EarnedCredits</span>
+                </div>
+            </div>
+
+            <div class="text-muted small">
+                <strong>Academic Advisor:</strong><br />
+                @(Model.AcademicAdvisor?.FullName ?? "Dr. Alan Turing")
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <!-- EDITABLE CONTACT DETAILS FORM -->
+        <div class="card ssu-card p-4 border shadow-sm">
+            <h5 class="fw-bold mb-3 border-bottom pb-2 text-primary">
+                <i class="bi bi-person-lines-fill me-2 text-warning"></i> Personal & Contact Information
+            </h5>
+
+            <form asp-action="Profile" method="post">
+                @Html.AntiForgeryToken()
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold">Full Name (Read-Only)</label>
+                        <input type="text" class="form-control bg-light" value="@Model.FullName" readonly />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold">Student Roll Number (Read-Only)</label>
+                        <input type="text" class="form-control bg-light" value="@Model.StudentNumber" readonly />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold">University Email (Read-Only)</label>
+                        <input type="email" class="form-control bg-light" value="@Model.Email" readonly />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold">Contact Phone Number</label>
+                        <input type="text" name="phoneNumber" class="form-control" value="@Model.PhoneNumber" required />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-bold">Residential / Hostel Address</label>
+                        <input type="text" name="address" class="form-control" value="@Model.Address" required />
+                    </div>
+                </div>
+
+                <h5 class="fw-bold mb-3 border-bottom pb-2 text-primary mt-4">
+                    <i class="bi bi-shield-check me-2 text-warning"></i> Guardian & Emergency Contacts
+                </h5>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold">Guardian / Parent Name</label>
+                        <input type="text" name="guardianName" class="form-control" value="@Model.GuardianName" required />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold">Guardian Contact Phone</label>
+                        <input type="text" name="guardianPhone" class="form-control" value="@Model.GuardianPhone" required />
+                    </div>
+                </div>
+
+                <div class="text-end border-top pt-3">
+                    <button type="submit" class="btn btn-ssu-gold px-4 py-2 fw-bold">
+                        <i class="bi bi-check-lg me-1"></i> Update Contact Information
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

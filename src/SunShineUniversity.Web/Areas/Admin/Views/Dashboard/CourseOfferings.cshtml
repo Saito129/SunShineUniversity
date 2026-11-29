@@ -1,0 +1,66 @@
+@model List<CourseOffering>
+@{
+    ViewData["Title"] = "Course Offerings & Sections - SSU Admin";
+    Layout = "_AdminLayout";
+    var semester = ViewBag.Semester as Semester;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold text-dark mb-0">Active Course Offerings & Sections</h2>
+        <p class="text-muted small mb-0">Scheduled sections for <strong>@semester?.Name</strong></p>
+    </div>
+</div>
+
+<div class="card ssu-card border shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle ssu-table mb-0">
+            <thead>
+                <tr>
+                    <th>Section</th>
+                    <th>Course Code</th>
+                    <th>Course Title</th>
+                    <th>Schedule</th>
+                    <th>Classroom & Wing</th>
+                    <th>Instructor</th>
+                    <th>Enrolled / Capacity</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var o in Model)
+                {
+                    <tr>
+                        <td><span class="badge bg-secondary">@o.SectionCode</span></td>
+                        <td class="fw-bold text-primary">@o.Course?.Code</td>
+                        <td class="fw-semibold">@o.Course?.Title</td>
+                        <td class="small">@o.ScheduleDays @o.StartTime.ToString(@"hh\:mm")-@o.EndTime.ToString(@"hh\:mm")</td>
+                        <td class="small">@o.Classroom (@o.Building)</td>
+                        <td>@(o.Faculty?.FullName ?? "Unassigned")</td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="fw-bold @(o.IsFull ? "text-danger" : "text-success")">
+                                    @o.EnrolledCount / @o.Capacity
+                                </span>
+                                @if (o.WaitlistCount > 0)
+                                {
+                                    <span class="badge bg-warning text-dark small">Waitlist: @o.WaitlistCount</span>
+                                }
+                            </div>
+                        </td>
+                        <td>
+                            @if (o.IsOpenForRegistration)
+                            {
+                                <span class="badge bg-success">Open</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger">Closed</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

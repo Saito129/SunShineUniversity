@@ -1,0 +1,128 @@
+@model StudentRegistration?
+@{
+    ViewData["Title"] = "My Registered Courses - SSU";
+    Layout = "_StudentLayout";
+    var student = ViewBag.Student as Student;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold text-dark mb-0">My Registered Courses</h2>
+        <p class="text-muted small mb-0">Fall 2026 Semester Schedule</p>
+    </div>
+    @if (Model != null && Model.AdvisorApprovalStatus == ApprovalStatus.Approved)
+    {
+        <a asp-action="RegistrationConfirmation" class="btn btn-success btn-sm fw-bold">
+            <i class="bi bi-file-earmark-text me-1"></i> Official Registration Confirmation Receipt
+        </a>
+    }
+</div>
+
+@if (Model == null || !Model.Items.Any())
+{
+    <div class="card ssu-card p-5 text-center border">
+        <i class="bi bi-journal-x fs-1 text-muted"></i>
+        <h4 class="mt-3 text-muted">You have no course registrations for this term.</h4>
+        <p class="small text-muted">Please visit the course registration workspace to select your subjects.</p>
+        <div>
+            <a asp-action="CourseRegistration" class="btn btn-ssu-gold">Open Course Registration Workspace</a>
+        </div>
+    </div>
+}
+else
+{
+    <!-- STATUS ALERT -->
+    <div class="card ssu-card p-4 border mb-4">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <span class="text-muted small">Registration Reference</span>
+                <h5 class="fw-bold text-primary mb-1">@Model.ReferenceNumber</h5>
+                <div class="small text-muted">
+                    Total Credits: <strong>@Model.TotalCredits cr</strong> • 
+                    Advisor Approval: 
+                    @if (Model.AdvisorApprovalStatus == ApprovalStatus.Approved)
+                    {
+                        <span class="badge bg-success">Approved</span>
+                    }
+                    else if (Model.AdvisorApprovalStatus == ApprovalStatus.Rejected)
+                    {
+                        <span class="badge bg-danger">Changes Requested</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-warning text-dark">Pending Advisor Review</span>
+                    }
+                </div>
+            </div>
+            <div>
+                @if (!Model.IsFinalized && Model.AdvisorApprovalStatus == ApprovalStatus.Approved)
+                {
+                    <form asp-action="FinalizeRegistration" method="post" class="d-inline">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="registrationId" value="@Model.Id" />
+                        <input type="hidden" name="declarationAccepted" value="true" />
+                        <button type="submit" class="btn btn-success fw-bold px-4 py-2">
+                            <i class="bi bi-check-circle-fill me-1"></i> Finalize Official Registration
+                        </button>
+                    </form>
+                }
+                else if (Model.IsFinalized)
+                {
+                    <span class="badge bg-success fs-6 px-3 py-2">Confirmed & Locked</span>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- COURSES TABLE -->
+    <div class="card ssu-card border shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle ssu-table mb-0">
+                <thead>
+                    <tr>
+                        <th>Course Code</th>
+                        <th>Course Title</th>
+                        <th>Credits</th>
+                        <th>Weekly Schedule</th>
+                        <th>Classroom & Wing</th>
+                        <th>Faculty Member</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Items)
+                    {
+                        <tr>
+                            <td class="fw-bold text-primary">@item.CourseOffering?.Course?.Code</td>
+                            <td class="fw-semibold">@item.CourseOffering?.Course?.Title</td>
+                            <td><span class="badge badge-gold">@item.CourseOffering?.Course?.Credits cr</span></td>
+                            <td class="small">
+                                <i class="bi bi-clock me-1 text-primary"></i>
+                                @item.CourseOffering?.ScheduleDays @item.CourseOffering?.StartTime.ToString(@"hh\:mm")-@item.CourseOffering?.EndTime.ToString(@"hh\:mm")
+                            </td>
+                            <td class="small">
+                                <div>@item.CourseOffering?.Classroom</div>
+                                <div class="text-muted">@item.CourseOffering?.Building</div>
+                            </td>
+                            <td>@(item.CourseOffering?.Faculty?.FullName ?? "Department Faculty")</td>
+                            <td>
+                                @if (item.Status == RegistrationItemStatus.Registered)
+                                {
+                                    <span class="badge bg-success">Enrolled</span>
+                                }
+                                else if (item.Status == RegistrationItemStatus.Dropped)
+                                {
+                                    <span class="badge bg-secondary">Dropped</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning text-dark">Withdrawn</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

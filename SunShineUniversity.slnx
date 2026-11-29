@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SunShineUniversity.Application/SunShineUniversity.Application.csproj" />
+    <Project Path="src/SunShineUniversity.Domain/SunShineUniversity.Domain.csproj" />
+    <Project Path="src/SunShineUniversity.Infrastructure/SunShineUniversity.Infrastructure.csproj" />
+    <Project Path="src/SunShineUniversity.Web/SunShineUniversity.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SunShineUniversity.Tests/SunShineUniversity.Tests.csproj" />
+  </Folder>
+</Solution>

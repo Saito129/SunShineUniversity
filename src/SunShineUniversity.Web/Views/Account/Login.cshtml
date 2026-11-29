@@ -1,0 +1,146 @@
+@{
+    ViewData["Title"] = "Portal Login - Sun Shine University";
+}
+
+<div class="bg-primary py-4 text-white">
+    <div class="container text-center">
+        <h2 class="fw-bold mb-1">Sun Shine University Portal Authentication</h2>
+        <p class="small mb-0 text-white-50">Secure access for Students, Faculty, Academic Advisors & Staff</p>
+    </div>
+</div>
+
+<div class="container py-5">
+    <div class="row g-5 justify-content-center">
+        <!-- MANUAL LOGIN FORM -->
+        <div class="col-lg-5">
+            <div class="card ssu-card p-4 p-md-5 border shadow-sm h-100">
+                <div class="text-center mb-4">
+                    <img src="/images/ssu-crest.png" alt="SSU Logo" style="height: 60px;" class="mb-2" />
+                    <h4 class="fw-bold text-dark">Sign In to Your Account</h4>
+                    <p class="text-muted small">Enter your university credentials below</p>
+                </div>
+
+                <form asp-action="Login" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
+
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger small" role="alert"></div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">University Email Address</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                            <input type="email" name="email" class="form-control" placeholder="name@sunshine.edu" required />
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Password</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                            <input type="password" name="password" class="form-control" placeholder="••••••••" required />
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mb-4 small">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="rememberMe" id="rememberMeCheck" />
+                            <label class="form-check-label text-muted" for="rememberMeCheck">Remember me</label>
+                        </div>
+                        <a href="#" class="text-decoration-none" onclick="alert('Password reset link has been dispatched to your institutional recovery email.'); return false;">Forgot Password?</a>
+                    </div>
+
+                    <button type="submit" class="btn btn-ssu-primary w-100 py-2 fw-bold mb-3">
+                        <i class="bi bi-box-arrow-in-right me-1"></i> Sign In to Portal
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- 1-CLICK DEMO VIVA SWITCHER -->
+        <div class="col-lg-6">
+            <div class="card ssu-card p-4 border border-warning shadow-sm h-100">
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <span class="badge bg-warning text-dark px-3 py-2 fw-bold text-uppercase">
+                        <i class="bi bi-lightning-charge-fill me-1"></i> Examiner / Viva Demo Switcher
+                    </span>
+                </div>
+                <h5 class="fw-bold mb-1">Instant 1-Click Role Testing</h5>
+                <p class="text-secondary small mb-4">
+                    For evaluation and examination testing, click any persona below to instantaneously authenticate into that role's dedicated portal:
+                </p>
+
+                <div class="d-flex flex-column gap-2 mb-4">
+                    <!-- Alex Rivera (Student Sem 3) -->
+                    <form asp-action="QuickLogin" method="post" class="w-100">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="demoEmail" value="student1@sunshine.edu" />
+                        <button type="submit" class="btn btn-outline-primary w-100 text-start p-2 d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="fw-bold">Alex Rivera <span class="badge bg-primary ms-1">Student (Sem 3)</span></div>
+                                <div class="small text-muted">student1@sunshine.edu • Passed prerequisites, ready for Course Registration</div>
+                            </div>
+                            <i class="bi bi-chevron-right"></i>
+                        </button>
+                    </form>
+
+                    <!-- Maya Lin (Student Sem 1) -->
+                    <form asp-action="QuickLogin" method="post" class="w-100">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="demoEmail" value="student2@sunshine.edu" />
+                        <button type="submit" class="btn btn-outline-primary w-100 text-start p-2 d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="fw-bold">Maya Lin <span class="badge bg-primary ms-1">Student (Freshman)</span></div>
+                                <div class="small text-muted">student2@sunshine.edu • Has unpaid invoice to test Sandbox fee clearance</div>
+                            </div>
+                            <i class="bi bi-chevron-right"></i>
+                        </button>
+                    </form>
+
+                    <!-- Dr. Alan Turing (Advisor) -->
+                    <form asp-action="QuickLogin" method="post" class="w-100">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="demoEmail" value="advisor.cs@sunshine.edu" />
+                        <button type="submit" class="btn btn-outline-warning text-dark w-100 text-start p-2 d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="fw-bold">Dr. Alan Turing <span class="badge badge-gold ms-1">Academic Advisor</span></div>
+                                <div class="small text-muted">advisor.cs@sunshine.edu • Review & approve student pre-registrations</div>
+                            </div>
+                            <i class="bi bi-chevron-right"></i>
+                        </button>
+                    </form>
+
+                    <!-- Prof. Grace Hopper (Faculty) -->
+                    <form asp-action="QuickLogin" method="post" class="w-100">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="demoEmail" value="faculty.cs@sunshine.edu" />
+                        <button type="submit" class="btn btn-outline-info text-dark w-100 text-start p-2 d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="fw-bold">Prof. Grace Hopper <span class="badge bg-info text-dark ms-1">Faculty</span></div>
+                                <div class="small text-muted">faculty.cs@sunshine.edu • View teaching offerings, student rosters & attendance</div>
+                            </div>
+                            <i class="bi bi-chevron-right"></i>
+                        </button>
+                    </form>
+
+                    <!-- Administrator -->
+                    <form asp-action="QuickLogin" method="post" class="w-100">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="demoEmail" value="admin@sunshine.edu" />
+                        <button type="submit" class="btn btn-outline-dark w-100 text-start p-2 d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="fw-bold">Central Administrator <span class="badge bg-dark text-white ms-1">Super Admin</span></div>
+                                <div class="small text-muted">admin@sunshine.edu • Complete university analytics, user management, audit logs</div>
+                            </div>
+                            <i class="bi bi-chevron-right"></i>
+                        </button>
+                    </form>
+                </div>
+
+                <div class="small text-muted border-top pt-2">
+                    <strong>Default Password:</strong> <code>Student@SSU2026!</code>, <code>Advisor@SSU2026!</code>, <code>Faculty@SSU2026!</code>, <code>Admin@SSU2026!</code>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

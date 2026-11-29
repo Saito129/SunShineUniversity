@@ -1,0 +1,153 @@
+@model List<StudentInvoice>
+@{
+    ViewData["Title"] = "Finance & Holds Administration - SSU Admin";
+    Layout = "_AdminLayout";
+    var feeStructures = ViewBag.FeeStructures as List<FeeStructure> ?? new();
+    var activeHolds = ViewBag.ActiveHolds as List<RegistrationHold> ?? new();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold text-dark mb-0">Finance & Administrative Holds</h2>
+        <p class="text-muted small mb-0">Manage fee invoices, payment reconciliation, and registration blocks</p>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- ACTIVE HOLDS MANAGEMENT -->
+    <div class="col-lg-6">
+        <div class="card ssu-card border shadow-sm p-4 h-100">
+            <h5 class="fw-bold mb-3 border-bottom pb-2 text-danger">
+                <i class="bi bi-shield-x me-2"></i>Active Registration Holds (@activeHolds.Count)
+            </h5>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle ssu-table mb-0 small">
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Hold Type</th>
+                            <th>Reason</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!activeHolds.Any())
+                        {
+                            <tr><td colspan="4" class="text-center py-3 text-muted">No active administrative holds currently blocking students.</td></tr>
+                        }
+                        else
+                        {
+                            @foreach (var h in activeHolds)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="fw-bold">@h.Student?.FullName</div>
+                                        <div class="text-muted" style="font-size: 0.75rem;">@h.Student?.StudentNumber</div>
+                                    </td>
+                                    <td><span class="badge bg-danger">@h.HoldType</span></td>
+                                    <td>@h.Reason</td>
+                                    <td>
+                                        <form asp-action="ReleaseHold" method="post" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="holdId" value="@h.Id" />
+                                            <button type="submit" class="btn btn-xs btn-outline-success py-0" style="font-size: 0.75rem;">
+                                                Release
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- FEE STRUCTURES REFERENCE -->
+    <div class="col-lg-6">
+        <div class="card ssu-card border shadow-sm p-4 h-100">
+            <h5 class="fw-bold mb-3 border-bottom pb-2 text-primary">
+                <i class="bi bi-wallet2 me-2 text-warning"></i>Standard Semester Fee Schedules
+            </h5>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle ssu-table mb-0 small">
+                    <thead>
+                        <tr>
+                            <th>Programme</th>
+                            <th>Sem</th>
+                            <th>Tuition</th>
+                            <th>Lab</th>
+                            <th>Exam</th>
+                            <th>Total Fee</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var fs in feeStructures)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@fs.Programme?.Code</td>
+                                <td>Sem @fs.SemesterNumber</td>
+                                <td>₹@fs.TuitionFee.ToString("N0")</td>
+                                <td>₹@fs.LaboratoryFee.ToString("N0")</td>
+                                <td>₹@fs.ExamFee.ToString("N0")</td>
+                                <td class="fw-bold text-primary">₹@fs.TotalFee.ToString("N0")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ALL INVOICES TABLE -->
+<div class="card ssu-card border shadow-sm">
+    <div class="card-header bg-white py-3">
+        <h5 class="fw-bold mb-0 text-dark"><i class="bi bi-receipt-cutoff me-2 text-primary"></i>Student Accounts Invoices</h5>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle ssu-table mb-0">
+            <thead>
+                <tr>
+                    <th>Invoice No</th>
+                    <th>Student Name</th>
+                    <th>Roll No</th>
+                    <th>Total Due</th>
+                    <th>Paid</th>
+                    <th>Balance</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var inv in Model)
+                {
+                    <tr>
+                        <td class="fw-bold text-primary">@inv.InvoiceNumber</td>
+                        <td class="fw-semibold">@inv.Student?.FullName</td>
+                        <td>@inv.Student?.StudentNumber</td>
+                        <td>₹@inv.TotalAmount.ToString("N0")</td>
+                        <td class="text-success">₹@inv.PaidAmount.ToString("N0")</td>
+                        <td class="fw-bold @(inv.BalanceAmount > 0 ? "text-danger" : "text-success")">
+                            ₹@inv.BalanceAmount.ToString("N0")
+                        </td>
+                        <td>
+                            @if (inv.Status == InvoiceStatus.Paid)
+                            {
+                                <span class="badge bg-success">Paid</span>
+                            }
+                            else if (inv.Status == InvoiceStatus.PartiallyPaid)
+                            {
+                                <span class="badge bg-warning text-dark">Partial</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger">Unpaid</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

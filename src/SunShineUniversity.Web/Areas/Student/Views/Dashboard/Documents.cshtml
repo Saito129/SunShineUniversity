@@ -1,0 +1,90 @@
+@model List<DocumentRequest>
+@{
+    ViewData["Title"] = "Document Requests - SSU";
+    Layout = "_StudentLayout";
+}
+
+<div class="mb-4">
+    <h2 class="fw-bold text-dark mb-0">Official Document Requests</h2>
+    <p class="text-muted small mb-0">Request bonafide certificates, student status letters, and transcripts</p>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card ssu-card p-4 border shadow-sm">
+            <h5 class="fw-bold mb-3 border-bottom pb-2 text-primary">
+                <i class="bi bi-file-earmark-plus me-2 text-warning"></i> Request New Document
+            </h5>
+
+            <form asp-action="RequestDocument" method="post">
+                @Html.AntiForgeryToken()
+
+                <div class="mb-3">
+                    <label class="form-label small fw-bold">Document Type *</label>
+                    <select name="type" class="form-select" required>
+                        <option value="BonafideCertificate">Bonafide Student Certificate</option>
+                        <option value="StatusCertificate">Active Student Status Certificate</option>
+                        <option value="OfficialTranscript">Official Sealed Transcript</option>
+                        <option value="FeeReceipt">Fee Clearance Certificate</option>
+                        <option value="CharacterCertificate">Character Certificate</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label small fw-bold">Purpose of Request *</label>
+                    <textarea name="purpose" class="form-control" rows="3" placeholder="e.g. Visa application, educational loan, scholarship verification..." required></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-ssu-gold w-100 fw-bold">
+                    <i class="bi bi-send-fill me-1"></i> Submit Request
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card ssu-card border shadow-sm">
+            <div class="card-header bg-white py-3">
+                <h5 class="fw-bold mb-0 text-dark"><i class="bi bi-clock-history me-2 text-primary"></i>My Document Request History</h5>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle ssu-table mb-0 small">
+                    <thead>
+                        <tr>
+                            <th>Certificate Ref</th>
+                            <th>Document Type</th>
+                            <th>Purpose</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.Any())
+                        {
+                            <tr>
+                                <td colspan="5" class="text-center py-4 text-muted">No document requests submitted yet.</td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var d in Model)
+                            {
+                                <tr>
+                                    <td class="fw-bold text-primary">@d.CertificateNumber</td>
+                                    <td>@d.DocumentType</td>
+                                    <td>@d.Purpose</td>
+                                    <td>@d.RequestDate.ToString("dd MMM yyyy")</td>
+                                    <td>
+                                        <span class="badge @(d.Status == ApprovalStatus.Approved ? "bg-success" : "bg-warning text-dark")">
+                                            @d.Status
+                                        </span>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

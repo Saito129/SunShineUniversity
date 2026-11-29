@@ -1,0 +1,112 @@
+@model Student
+@{
+    ViewData["Title"] = $"Student Dossier - {Model.FullName}";
+    Layout = "_AdminLayout";
+    var records = ViewBag.Records as List<StudentAcademicRecord> ?? new();
+    var holds = ViewBag.Holds as List<RegistrationHold> ?? new();
+    var invoices = ViewBag.Invoices as List<StudentInvoice> ?? new();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <a asp-action="Students" class="text-decoration-none small text-muted">&larr; Back to Students Directory</a>
+        <h2 class="fw-bold text-dark mb-0">Student Profile: @Model.FullName</h2>
+        <p class="text-muted small mb-0">Roll Number: <strong>@Model.StudentNumber</strong> • @Model.Programme?.Name</p>
+    </div>
+    <span class="badge bg-success fs-6 px-3 py-2">@Model.StudentStatus</span>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-4">
+        <div class="card ssu-card p-4 border h-100">
+            <h5 class="fw-bold mb-3 border-bottom pb-2">Institutional Details</h5>
+            <div class="small">
+                <div class="d-flex justify-content-between py-1 border-bottom"><span class="text-muted">Degree:</span><strong>@Model.Programme?.Code</strong></div>
+                <div class="d-flex justify-content-between py-1 border-bottom"><span class="text-muted">Department:</span><strong>@Model.Department?.Code</strong></div>
+                <div class="d-flex justify-content-between py-1 border-bottom"><span class="text-muted">Current Semester:</span><strong>Semester @Model.CurrentSemester</strong></div>
+                <div class="d-flex justify-content-between py-1 border-bottom"><span class="text-muted">CGPA:</span><strong class="text-primary">@Model.CGPA.ToString("0.00")</strong></div>
+                <div class="d-flex justify-content-between py-1 border-bottom"><span class="text-muted">Earned Credits:</span><strong>@Model.EarnedCredits cr</strong></div>
+                <div class="d-flex justify-content-between py-1"><span class="text-muted">Advisor:</span><strong>@(Model.AcademicAdvisor?.FullName ?? "None")</strong></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card ssu-card p-4 border h-100">
+            <h5 class="fw-bold mb-3 border-bottom pb-2">Personal & Contact Record</h5>
+            <div class="row g-3 small">
+                <div class="col-md-6"><strong>Email:</strong> @Model.Email</div>
+                <div class="col-md-6"><strong>Phone:</strong> @Model.PhoneNumber</div>
+                <div class="col-md-6"><strong>Guardian Name:</strong> @Model.GuardianName</div>
+                <div class="col-md-6"><strong>Guardian Phone:</strong> @Model.GuardianPhone</div>
+                <div class="col-12"><strong>Address:</strong> @Model.Address</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ACADEMIC HISTORY & HOLDS -->
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card ssu-card border shadow-sm">
+            <div class="card-header bg-white py-3">
+                <h5 class="fw-bold mb-0 text-dark"><i class="bi bi-journal-check me-2 text-primary"></i>Academic Grades Record</h5>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle ssu-table mb-0 small">
+                    <thead>
+                        <tr>
+                            <th>Course</th>
+                            <th>Term</th>
+                            <th>Credits</th>
+                            <th>Marks</th>
+                            <th>Grade</th>
+                            <th>Points</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!records.Any())
+                        {
+                            <tr><td colspan="6" class="text-center py-3 text-muted">No academic records logged yet.</td></tr>
+                        }
+                        else
+                        {
+                            @foreach (var r in records)
+                            {
+                                <tr>
+                                    <td class="fw-bold">@r.Course?.Code - @r.Course?.Title</td>
+                                    <td>Sem @r.SemesterNumber</td>
+                                    <td>@r.CreditsEarned</td>
+                                    <td>@r.Marks%</td>
+                                    <td class="fw-bold">@r.LetterGrade</td>
+                                    <td>@r.GradePoints.ToString("0.0")</td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card ssu-card border shadow-sm p-4">
+            <h5 class="fw-bold mb-3 border-bottom pb-2 text-dark">Active Holds</h5>
+            @if (!holds.Any())
+            {
+                <div class="text-success small"><i class="bi bi-check-circle me-1"></i> No active holds on this student.</div>
+            }
+            else
+            {
+                <div class="d-flex flex-column gap-2 small">
+                    @foreach (var h in holds)
+                    {
+                        <div class="alert alert-danger p-2 mb-0">
+                            <strong>@h.HoldType Hold:</strong> @h.Reason
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>

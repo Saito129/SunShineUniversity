@@ -1,0 +1,32 @@
+@model List<Announcement>
+@{
+    ViewData["Title"] = "News & University Events - Sun Shine University";
+}
+
+<div class="bg-primary py-5 text-white">
+    <div class="container text-center">
+        <h1 class="display-5 fw-bold">News & Announcements</h1>
+        <p class="lead mb-0 text-white-50">Stay informed with the latest updates from Sun Shine University</p>
+    </div>
+</div>
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            @foreach (var ann in Model)
+            {
+                <div class="card ssu-card mb-4 p-4 border">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="badge bg-primary">@ann.Category</span>
+                        <span class="text-muted small"><i class="bi bi-clock me-1"></i>@ann.PublishedDate.ToString("f")</span>
+                    </div>
+                    <h3 class="fw-bold mb-2 text-dark">@ann.Title</h3>
+                    <p class="text-secondary">@ann.Content</p>
+                    <div class="text-muted small border-top pt-2">
+                        Target Audience: <span class="badge bg-light text-dark border">@ann.TargetRole</span>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>

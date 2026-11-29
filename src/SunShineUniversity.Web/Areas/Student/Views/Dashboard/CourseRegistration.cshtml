@@ -1,0 +1,349 @@
+@model List<CourseOffering>
+@{
+    ViewData["Title"] = "Course Registration Workspace";
+    Layout = "_StudentLayout";
+    var student = ViewBag.Student as Student;
+    var semester = ViewBag.Semester as Semester;
+    var activePeriod = ViewBag.ActivePeriod as RegistrationPeriod;
+    var currentReg = ViewBag.CurrentRegistration as StudentRegistration;
+    var activeHolds = ViewBag.ActiveHolds as List<RegistrationHold> ?? new();
+    var selectedOfferingIds = ViewBag.SelectedOfferingIds as List<int> ?? new();
+    bool hasBlockingHold = activeHolds.Any(h => !h.IsResolved);
+    bool isLocked = currentReg?.IsFinalized == true;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold text-dark mb-0">Course Registration Workspace</h2>
+        <div class="text-muted small">
+            <span>Semester: <strong>@semester?.Name</strong></span> • 
+            <span>Registration Window Closes: <strong>@(activePeriod?.EndDate.ToString("dd MMM yyyy") ?? "Open")</strong></span>
+        </div>
+    </div>
+    <div>
+        @if (currentReg != null)
+        {
+            <span class="badge @(currentReg.Status == RegistrationStatus.Confirmed ? "bg-success fs-6" : "badge-gold fs-6") px-3 py-2">
+                Status: @currentReg.Status
+            </span>
+        }
+    </div>
+</div>
+
+@if (hasBlockingHold)
+{
+    <div class="alert alert-danger shadow-sm mb-4">
+        <h5 class="fw-bold mb-1"><i class="bi bi-shield-x me-2"></i>Registration Blocked by Administrative Hold</h5>
+        <p class="small mb-2">You cannot submit or modify course registration until active administrative holds are cleared:</p>
+        <ul class="small mb-3">
+            @foreach (var h in activeHolds)
+            {
+                <li><strong>@h.HoldType:</strong> @h.Reason (Placed by: @h.PlacedBy)</li>
+            }
+        </ul>
+        <a asp-action="FeeDetails" class="btn btn-danger btn-sm fw-bold">Open Fee Management & Sandbox Clearance &rarr;</a>
+    </div>
+}
+
+@if (isLocked)
+{
+    <div class="alert alert-success shadow-sm mb-4">
+        <h5 class="fw-bold mb-1"><i class="bi bi-check-circle-fill me-2"></i>Official Registration Finalized</h5>
+        <p class="small mb-3">Your course schedule for this semester is officially confirmed and locked. You can view your printable registration receipt or submit an Add/Drop petition if you need course adjustments.</p>
+        <div class="d-flex gap-2">
+            <a asp-action="RegistrationConfirmation" class="btn btn-success btn-sm fw-bold"><i class="bi bi-file-earmark-pdf me-1"></i> View Official Registration Receipt</a>
+            <a asp-action="AddDrop" class="btn btn-outline-secondary btn-sm">Request Add / Drop Change</a>
+        </div>
+    </div>
+}
+
+<div class="row g-4">
+    <!-- AVAILABLE COURSES CATALOG -->
+    <div class="col-lg-8">
+        <div class="card ssu-card border shadow-sm mb-4">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+                <h5 class="fw-bold mb-0 text-dark"><i class="bi bi-book-half me-2 text-primary"></i>Available Semester Offerings</h5>
+                <span class="badge bg-secondary">@Model.Count Available Sections</span>
+            </div>
+            <div class="p-3 bg-light border-bottom">
+                <input type="text" id="courseSearchInput" class="form-control" placeholder="Search by course code, title, or instructor..." onkeyup="filterCourses()" />
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle ssu-table mb-0" id="offeringsTable">
+                    <thead>
+                        <tr>
+                            <th style="width: 50px;">Select</th>
+                            <th>Code</th>
+                            <th>Course Title</th>
+                            <th>Credits</th>
+                            <th>Schedule & Room</th>
+                            <th>Seats</th>
+                            <th>Prerequisites</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var o in Model)
+                        {
+                            bool isSelected = selectedOfferingIds.Contains(o.Id);
+                            string prereqList = o.Course?.Prerequisites != null && o.Course.Prerequisites.Any()
+                                ? string.Join(", ", o.Course.Prerequisites.Select(p => p.PrerequisiteCourse?.Code ?? "Prereq"))
+                                : "None";
+
+                            <tr class="course-row @(o.IsFull ? "table-light text-muted" : "")" data-code="@o.Course?.Code" data-title="@o.Course?.Title" data-faculty="@(o.Faculty?.FullName ?? "")">
+                                <td class="text-center">
+                                    <input type="checkbox" class="form-check-input course-checkbox" 
+                                           value="@o.Id" 
+                                           data-credits="@o.Course?.Credits" 
+                                           data-code="@o.Course?.Code" 
+                                           data-title="@o.Course?.Title"
+                                           data-schedule="@o.ScheduleDays @o.StartTime.ToString(@"hh\:mm")-@o.EndTime.ToString(@"hh\:mm")"
+                                           data-isfull="@o.IsFull.ToString().ToLower()"
+                                           @(isSelected ? "checked" : "")
+                                           @(isLocked || hasBlockingHold ? "disabled" : "")
+                                           onchange="updateSelection()" />
+                                </td>
+                                <td class="fw-bold text-primary">@o.Course?.Code</td>
+                                <td>
+                                    <div class="fw-semibold">@o.Course?.Title</div>
+                                    <div class="small text-muted"><i class="bi bi-person me-1"></i>@(o.Faculty?.FullName ?? "Staff Instructor")</div>
+                                </td>
+                                <td><span class="badge badge-gold">@o.Course?.Credits cr</span></td>
+                                <td class="small">
+                                    <div><i class="bi bi-clock me-1 text-primary"></i>@o.ScheduleDays @o.StartTime.ToString(@"hh\:mm")-@o.EndTime.ToString(@"hh\:mm")</div>
+                                    <div class="text-muted"><i class="bi bi-geo-alt me-1"></i>@o.Classroom</div>
+                                </td>
+                                <td class="small">
+                                    @if (o.IsFull)
+                                    {
+                                        <span class="badge bg-danger">Full (@o.EnrolledCount/@o.Capacity)</span>
+                                        <form asp-action="JoinWaitlist" method="post" class="mt-1 d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="offeringId" value="@o.Id" />
+                                            <button type="submit" class="btn btn-outline-warning btn-xs py-0" style="font-size: 0.75rem;">Waitlist</button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-success">@o.AvailableSeats seats left</span>
+                                    }
+                                </td>
+                                <td class="small text-muted">@prereqList</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- COURSE SELECTION WORKSPACE & LIVE VALIDATION -->
+    <div class="col-lg-4">
+        <!-- FIXED-CAPACITY ARRAY SUMMARY CARD -->
+        <div class="card ssu-card border shadow-sm mb-4 sticky-top" style="top: 80px;">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center py-3">
+                <h5 class="fw-bold mb-0"><i class="bi bi-basket3 me-2"></i>Selected Courses</h5>
+                <span class="badge bg-warning text-dark fw-bold" id="selectionCountBadge">0 / 12 Max (Array)</span>
+            </div>
+
+            <div class="p-3">
+                <!-- LIVE CREDIT COUNTER -->
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="text-muted small fw-bold">Total Selected Credits:</span>
+                    <span class="fs-4 fw-bold text-primary" id="totalCreditsDisplay">0 cr</span>
+                </div>
+                <div class="progress mb-3" style="height: 10px;">
+                    <div class="progress-bar bg-primary" id="creditsProgressBar" role="progressbar" style="width: 0%;"></div>
+                </div>
+                <div class="d-flex justify-content-between small text-muted mb-3">
+                    <span>Min: 12 cr</span>
+                    <span>Standard: 15–18 cr</span>
+                    <span>Max: 18 cr</span>
+                </div>
+
+                <!-- SELECTED ITEMS LIST -->
+                <div id="selectedItemsContainer" class="border rounded p-2 bg-light mb-3" style="min-height: 120px; max-height: 250px; overflow-y: auto;">
+                    <div class="text-center text-muted small py-4" id="emptySelectionNotice">
+                        No courses currently selected in workspace.
+                    </div>
+                    <ul class="list-group list-group-flush small" id="selectedItemsList"></ul>
+                </div>
+
+                <!-- VALIDATION FEEDBACK BOX -->
+                <div id="validationResultBox" class="mb-3 d-none"></div>
+
+                <!-- ACTION BUTTONS -->
+                @if (!isLocked && !hasBlockingHold)
+                {
+                    <div class="d-grid gap-2">
+                        <button type="button" class="btn btn-outline-primary fw-semibold" onclick="validateOnServer()">
+                            <i class="bi bi-shield-check me-1"></i> Check Validation Rules
+                        </button>
+                        <button type="button" class="btn btn-ssu-gold py-2 fw-bold" id="btnSubmitPlan" onclick="submitPreRegistration()">
+                            <i class="bi bi-send-fill me-1"></i> Submit Pre-Registration
+                        </button>
+                    </div>
+                }
+                else if (currentReg?.AdvisorApprovalStatus == ApprovalStatus.Approved && !isLocked)
+                {
+                    <div class="alert alert-success small mb-3">
+                        <i class="bi bi-check-circle me-1"></i> Approved by Academic Advisor! Ready for final registration confirmation.
+                    </div>
+                    <form asp-action="FinalizeRegistration" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="registrationId" value="@currentReg.Id" />
+                        <div class="form-check mb-2 small">
+                            <input class="form-check-input" type="checkbox" name="declarationAccepted" id="declCheck" value="true" required />
+                            <label class="form-check-label" for="declCheck">
+                                I confirm my semester schedule and agree to university academic regulations.
+                            </label>
+                        </div>
+                        <button type="submit" class="btn btn-success w-100 fw-bold">
+                            <i class="bi bi-lock-fill me-1"></i> Finalize Official Registration
+                        </button>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    function filterCourses() {
+        const input = document.getElementById("courseSearchInput").value.toLowerCase();
+        const rows = document.querySelectorAll("#offeringsTable tbody tr");
+        rows.forEach(r => {
+            const code = r.getAttribute("data-code").toLowerCase();
+            const title = r.getAttribute("data-title").toLowerCase();
+            const faculty = r.getAttribute("data-faculty").toLowerCase();
+            if (code.includes(input) || title.includes(input) || faculty.includes(input)) {
+                r.style.display = "";
+            } else {
+                r.style.display = "none";
+            }
+        });
+    }
+
+    function getSelectedIds() {
+        const checkboxes = document.querySelectorAll(".course-checkbox:checked");
+        const ids = [];
+        checkboxes.forEach(cb => ids.push(parseInt(cb.value)));
+        return ids;
+    }
+
+    function updateSelection() {
+        const checkboxes = document.querySelectorAll(".course-checkbox:checked");
+        const list = document.getElementById("selectedItemsList");
+        const notice = document.getElementById("emptySelectionNotice");
+        list.innerHTML = "";
+
+        let totalCredits = 0;
+        let count = checkboxes.length;
+
+        if (count === 0) {
+            notice.style.display = "block";
+        } else {
+            notice.style.display = "none";
+            checkboxes.forEach(cb => {
+                const credits = parseInt(cb.getAttribute("data-credits") || "0");
+                const code = cb.getAttribute("data-code");
+                const title = cb.getAttribute("data-title");
+                totalCredits += credits;
+
+                const li = document.createElement("li");
+                li.className = "list-group-item d-flex justify-content-between align-items-center px-2 py-1";
+                li.innerHTML = `<div><strong>${code}</strong>: ${title}</div><span class="badge bg-secondary">${credits} cr</span>`;
+                list.appendChild(li);
+            });
+        }
+
+        document.getElementById("selectionCountBadge").innerText = `${count} / 12 Max (Array)`;
+        document.getElementById("totalCreditsDisplay").innerText = `${totalCredits} cr`;
+
+        const percent = Math.min(100, (totalCredits / 18) * 100);
+        const pb = document.getElementById("creditsProgressBar");
+        pb.style.width = percent + "%";
+        if (totalCredits > 18) {
+            pb.className = "progress-bar bg-danger";
+        } else if (totalCredits < 12) {
+            pb.className = "progress-bar bg-warning";
+        } else {
+            pb.className = "progress-bar bg-success";
+        }
+    }
+
+    async function validateOnServer() {
+        const ids = getSelectedIds();
+        const box = document.getElementById("validationResultBox");
+        box.className = "alert alert-info small";
+        box.innerHTML = '<div class="spinner-border spinner-border-sm me-2"></div>Evaluating registration rules on server...';
+
+        try {
+            const resp = await fetch('@Url.Action("ValidateSelection", "Dashboard", new { area = "Student" })', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(ids)
+            });
+            const data = await resp.json();
+
+            if (data.isValid) {
+                box.className = "alert alert-success small";
+                box.innerHTML = '<i class="bi bi-check-circle-fill me-1"></i> All academic validations passed! Total Credits: ' + data.totalCreditsCalculated + '. You are eligible to submit pre-registration.';
+            } else {
+                box.className = "alert alert-danger small";
+                let errHtml = '<h6 class="fw-bold mb-1"><i class="bi bi-exclamation-triangle-fill me-1"></i>Validation Warnings:</h6><ul class="mb-0 ps-3">';
+                data.errors.forEach(e => errHtml += `<li>${e}</li>`);
+                errHtml += '</ul>';
+                box.innerHTML = errHtml;
+            }
+        } catch (err) {
+            box.className = "alert alert-danger small";
+            box.innerHTML = 'Error communicating with validation engine.';
+        }
+    }
+
+    async function submitPreRegistration() {
+        const ids = getSelectedIds();
+        if (ids.length === 0) {
+            alert("Please select at least one course.");
+            return;
+        }
+
+        if (!confirm("Are you sure you want to submit this course selection plan to your Academic Advisor for formal review?")) {
+            return;
+        }
+
+        const btn = document.getElementById("btnSubmitPlan");
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Submitting...';
+
+        try {
+            const resp = await fetch('@Url.Action("SubmitRegistration", "Dashboard", new { area = "Student" })', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(ids)
+            });
+            const data = await resp.json();
+
+            if (data.success) {
+                alert(data.message + " Reference: " + data.referenceNumber);
+                window.location.href = '@Url.Action("RegisteredCourses", "Dashboard", new { area = "Student" })';
+            } else {
+                alert("Submission failed: " + data.message);
+                btn.disabled = false;
+                btn.innerHTML = '<i class="bi bi-send-fill me-1"></i> Submit Pre-Registration';
+            }
+        } catch (err) {
+            alert("Network error submitting registration.");
+            btn.disabled = false;
+            btn.innerHTML = '<i class="bi bi-send-fill me-1"></i> Submit Pre-Registration';
+        }
+    }
+
+    // Initialize on page load
+    document.addEventListener("DOMContentLoaded", () => {
+        updateSelection();
+    });
+</script>
+}

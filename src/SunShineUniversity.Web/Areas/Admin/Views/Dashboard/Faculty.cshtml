@@ -1,0 +1,44 @@
+@model List<Faculty>
+@{
+    ViewData["Title"] = "Faculty Administration - SSU Admin";
+    Layout = "_AdminLayout";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold text-dark mb-0">Faculty & Instructional Staff</h2>
+        <p class="text-muted small mb-0">Total Academic Staff: @Model.Count Active Members</p>
+    </div>
+</div>
+
+<div class="card ssu-card border shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle ssu-table mb-0">
+            <thead>
+                <tr>
+                    <th>Faculty ID</th>
+                    <th>Name</th>
+                    <th>Designation</th>
+                    <th>Department</th>
+                    <th>Specialization</th>
+                    <th>Office</th>
+                    <th>Email</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var f in Model)
+                {
+                    <tr>
+                        <td class="fw-bold text-primary">@f.FacultyNumber</td>
+                        <td class="fw-semibold">@f.FullName</td>
+                        <td><span class="badge badge-gold">@f.Designation</span></td>
+                        <td>@f.Department?.Name</td>
+                        <td class="small">@f.Specialization</td>
+                        <td class="small">@f.OfficeLocation</td>
+                        <td class="small">@f.Email</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,42 @@
+@model List<Student>
+@{
+    ViewData["Title"] = "Assigned Cohort - SSU Advising";
+    Layout = "_AdvisorLayout";
+}
+
+<div class="mb-4">
+    <h2 class="fw-bold text-dark mb-0">Assigned Student Cohort</h2>
+    <p class="text-muted small mb-0">Directory of undergraduate and postgraduate advisees</p>
+</div>
+
+<div class="card ssu-card border shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle ssu-table mb-0">
+            <thead>
+                <tr>
+                    <th>Roll Number</th>
+                    <th>Full Name</th>
+                    <th>Degree Programme</th>
+                    <th>Current Semester</th>
+                    <th>CGPA</th>
+                    <th>Earned Credits</th>
+                    <th>Academic Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var s in Model)
+                {
+                    <tr>
+                        <td class="fw-bold text-primary">@s.StudentNumber</td>
+                        <td class="fw-semibold">@s.FullName</td>
+                        <td>@s.Programme?.Name</td>
+                        <td>Semester @s.CurrentSemester</td>
+                        <td class="fw-bold text-primary">@s.CGPA.ToString("0.00")</td>
+                        <td>@s.EarnedCredits cr</td>
+                        <td><span class="badge bg-success">@s.StudentStatus</span></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

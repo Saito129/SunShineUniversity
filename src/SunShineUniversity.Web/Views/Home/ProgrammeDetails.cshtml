@@ -1,0 +1,159 @@
+@model Programme
+@{
+    ViewData["Title"] = $"{Model.Name} - Curriculum & Details";
+}
+
+<div class="bg-primary py-5 text-white">
+    <div class="container">
+        <div class="d-flex align-items-center gap-2 mb-2">
+            <a asp-action="Programmes" class="text-white-50 text-decoration-none">&larr; All Programmes</a>
+            <span class="text-white-50">/</span>
+            <span>@Model.Code</span>
+        </div>
+        <h1 class="display-5 fw-bold">@Model.Name</h1>
+        <p class="lead mb-0 text-white-50">@Model.DegreeType in @Model.Department?.Name</p>
+    </div>
+</div>
+
+<div class="container py-5">
+    <div class="row g-5">
+        <div class="col-lg-8">
+            @if (Model.Department != null)
+            {
+                <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+                    <img src="@Model.Department.GetDisplayImage()" alt="@Model.Department.Name" class="img-fluid" style="height: 280px; width: 100%; object-fit: cover;" />
+                    <div class="card-body bg-dark text-white p-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <div>
+                            <span class="badge bg-warning text-dark mb-1">Host Faculty Pavilion</span>
+                            <h5 class="fw-bold mb-0">@Model.Department.Name</h5>
+                        </div>
+                        <span class="text-white-50 small"><i class="bi bi-geo-alt-fill text-warning me-1"></i> @Model.Department.Building</span>
+                    </div>
+                </div>
+            }
+
+            <div class="card ssu-card p-4 border mb-4">
+                <h4 class="fw-bold mb-3">Programme Overview</h4>
+                <p class="text-secondary">@Model.Description</p>
+
+                <h5 class="fw-bold mt-4 mb-2">Eligibility Criteria</h5>
+                <p class="text-secondary bg-light p-3 rounded">@Model.EligibilityCriteria</p>
+
+                <h5 class="fw-bold mt-4 mb-2">Career Opportunities</h5>
+                <p class="text-secondary">@Model.CareerOpportunities</p>
+            </div>
+
+            <!-- CURRICULUM SUBJECTS -->
+            <div class="card ssu-card p-4 border mb-4">
+                <h4 class="fw-bold mb-3">Sample Core Curriculum</h4>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle ssu-table">
+                        <thead>
+                            <tr>
+                                <th>Code</th>
+                                <th>Course Title</th>
+                                <th>Credits</th>
+                                <th>Category</th>
+                                <th>Semester</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model.Department?.Courses != null && Model.Department.Courses.Any())
+                            {
+                                @foreach (var c in Model.Department.Courses)
+                                {
+                                    <tr>
+                                        <td class="fw-bold text-primary">@c.Code</td>
+                                        <td>@c.Title</td>
+                                        <td><span class="badge bg-secondary">@c.Credits Credits</span></td>
+                                        <td><span class="badge badge-gold">@c.Category</span></td>
+                                        <td>Semester @c.TargetSemester</td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted">Courses currently being updated for this semester.</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <!-- PROGRAMME SNAPSHOT -->
+            <div class="card ssu-card p-4 border mb-4">
+                <h5 class="fw-bold mb-3 border-bottom pb-2">Degree Details</h5>
+                <ul class="list-unstyled mb-4 small">
+                    <li class="d-flex justify-content-between py-2 border-bottom">
+                        <span class="text-muted">Degree Level:</span>
+                        <span class="fw-bold">@Model.DegreeType</span>
+                    </li>
+                    <li class="d-flex justify-content-between py-2 border-bottom">
+                        <span class="text-muted">Department:</span>
+                        <span class="fw-bold">@Model.Department?.Code</span>
+                    </li>
+                    <li class="d-flex justify-content-between py-2 border-bottom">
+                        <span class="text-muted">Duration:</span>
+                        <span class="fw-bold">@Model.DurationYears Years</span>
+                    </li>
+                    <li class="d-flex justify-content-between py-2 border-bottom">
+                        <span class="text-muted">Total Semesters:</span>
+                        <span class="fw-bold">@Model.TotalSemesters Semesters</span>
+                    </li>
+                    <li class="d-flex justify-content-between py-2 border-bottom">
+                        <span class="text-muted">Credits Required:</span>
+                        <span class="fw-bold">@Model.CreditRequirement Credits</span>
+                    </li>
+                    <li class="d-flex justify-content-between py-2 border-bottom">
+                        <span class="text-muted">Min Credits/Sem:</span>
+                        <span class="fw-bold">@Model.MinCreditsPerSemester</span>
+                    </li>
+                    <li class="d-flex justify-content-between py-2">
+                        <span class="text-muted">Max Credits/Sem:</span>
+                        <span class="fw-bold">@Model.MaxCreditsPerSemester</span>
+                    </li>
+                </ul>
+
+                <a asp-controller="Admissions" asp-action="Apply" asp-route-programmeId="@Model.Id" class="btn btn-ssu-gold w-100 py-2 fw-bold">
+                    <i class="bi bi-pencil-square me-1"></i> Apply for This Degree
+                </a>
+            </div>
+
+            <!-- FEE BREAKDOWN -->
+            @if (Model.FeeStructures != null && Model.FeeStructures.Any())
+            {
+                var fee = Model.FeeStructures.First();
+                <div class="card ssu-card p-4 border">
+                    <h5 class="fw-bold mb-3 border-bottom pb-2">Sample Semester Fee Structure</h5>
+                    <ul class="list-unstyled small mb-3">
+                        <li class="d-flex justify-content-between py-1">
+                            <span class="text-muted">Tuition Fee:</span>
+                            <span>₹@fee.TuitionFee.ToString("N0")</span>
+                        </li>
+                        <li class="d-flex justify-content-between py-1">
+                            <span class="text-muted">Laboratory Fee:</span>
+                            <span>₹@fee.LaboratoryFee.ToString("N0")</span>
+                        </li>
+                        <li class="d-flex justify-content-between py-1">
+                            <span class="text-muted">Examination Fee:</span>
+                            <span>₹@fee.ExamFee.ToString("N0")</span>
+                        </li>
+                        <li class="d-flex justify-content-between py-1">
+                            <span class="text-muted">Student Services:</span>
+                            <span>₹@fee.StudentServicesFee.ToString("N0")</span>
+                        </li>
+                        <li class="d-flex justify-content-between py-2 border-top fw-bold fs-6">
+                            <span>Total Semester Fee:</span>
+                            <span class="text-primary">₹@fee.TotalFee.ToString("N0")</span>
+                        </li>
+                    </ul>
+                    <div class="small text-muted">* Merit scholarships and fee concessions available upon application review.</div>
+                </div>
+            }
+        </div>
+    </div>
+</div>

@@ -1,0 +1,98 @@
+@model AdvisorDashboardMetricsDto
+@{
+    ViewData["Title"] = "Academic Advisor Dashboard";
+    Layout = "_AdvisorLayout";
+}
+
+<!-- ADVISOR BANNER -->
+<div class="card ssu-card p-4 border-0 mb-4 text-white" style="background: linear-gradient(135deg, var(--ssu-navy), #d97706);">
+    <div class="row align-items-center g-3">
+        <div class="col-auto">
+            <div class="bg-white text-dark rounded-circle d-flex align-items-center justify-content-center fw-bold fs-3 shadow" style="width: 72px; height: 72px;">
+                @Model.Advisor.FullName[0]
+            </div>
+        </div>
+        <div class="col">
+            <h3 class="fw-bold mb-1 text-white">@Model.Advisor.FullName</h3>
+            <div class="text-white-50 small">
+                <span>@Model.Advisor.Designation</span> • 
+                <span>@Model.Advisor.Department?.Name</span> • 
+                <span>Office: @Model.Advisor.OfficeLocation</span>
+            </div>
+        </div>
+        <div class="col-auto text-end d-none d-md-block">
+            <span class="badge badge-gold px-3 py-2 fs-6">@Model.Advisor.AdvisorNumber</span>
+        </div>
+    </div>
+</div>
+
+<!-- STATS CARDS -->
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="ssu-stat-box ssu-stat-gold">
+            <div class="ssu-stat-label">Pending Pre-Registration Approvals</div>
+            <div class="ssu-stat-value text-danger">@Model.PendingApprovalsCount</div>
+            <div class="small text-muted mt-1">Requires Formal Advisor Review</div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="ssu-stat-box ssu-stat-teal">
+            <div class="ssu-stat-label">Total Assigned Students</div>
+            <div class="ssu-stat-value">@Model.TotalAdvisedStudents <span class="fs-6 text-muted fw-normal">/ @Model.Advisor.MaxStudentCapacity max capacity</span></div>
+            <div class="small text-muted mt-1">Academic Advising Cohort</div>
+        </div>
+    </div>
+</div>
+
+<!-- PENDING PRE-REGISTRATIONS QUEUE -->
+<div class="card ssu-card border shadow-sm mb-4">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <h5 class="fw-bold mb-0 text-dark"><i class="bi bi-hourglass-split me-2 text-warning"></i>Pending Registration Approvals Queue</h5>
+        <span class="badge bg-warning text-dark">@Model.PendingApprovalsCount Pending</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle ssu-table mb-0">
+            <thead>
+                <tr>
+                    <th>Ref Number</th>
+                    <th>Student Name</th>
+                    <th>Roll Number</th>
+                    <th>Programme</th>
+                    <th>Selected Credits</th>
+                    <th>Submitted Date</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.PendingRegistrations.Any())
+                {
+                    <tr>
+                        <td colspan="7" class="text-center py-5 text-muted">
+                            <i class="bi bi-check2-circle fs-1 text-success"></i>
+                            <div class="mt-2 fw-semibold">All submitted registration plans have been reviewed!</div>
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var reg in Model.PendingRegistrations)
+                    {
+                        <tr>
+                            <td class="fw-bold text-primary">@reg.ReferenceNumber</td>
+                            <td class="fw-semibold">@reg.Student?.FullName</td>
+                            <td><span class="badge bg-light text-dark border">@reg.Student?.StudentNumber</span></td>
+                            <td>@reg.Student?.Programme?.Code</td>
+                            <td><span class="badge badge-gold">@reg.TotalCredits cr</span></td>
+                            <td class="small text-muted">@reg.CreatedAt.ToString("dd MMM yyyy, hh:mm tt")</td>
+                            <td>
+                                <a asp-action="ReviewRegistration" asp-route-id="@reg.Id" class="btn btn-sm btn-ssu-gold fw-bold">
+                                    <i class="bi bi-eye-fill me-1"></i> Review Course Plan &rarr;
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

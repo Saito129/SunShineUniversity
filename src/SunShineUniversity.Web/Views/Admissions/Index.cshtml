@@ -1,0 +1,111 @@
+@{
+    ViewData["Title"] = "Admissions 2026 - Sun Shine University";
+    var programmes = ViewBag.Programmes as List<Programme> ?? new();
+}
+
+<div class="bg-primary py-5 text-white">
+    <div class="container text-center">
+        <span class="badge bg-warning text-dark px-3 py-1 mb-2 fw-bold text-uppercase">Admissions Open 2026–2027</span>
+        <h1 class="display-5 fw-bold">Join Sun Shine University</h1>
+        <p class="lead mb-0 text-white-50">Empowering future scientists, engineers, and executive leaders</p>
+    </div>
+</div>
+
+<div class="container py-5">
+    <div class="row g-4 mb-5 text-center">
+        <div class="col-md-3">
+            <div class="card ssu-card p-4 border h-100">
+                <div class="fs-1 text-primary mb-2">1</div>
+                <h5 class="fw-bold">Select Degree</h5>
+                <p class="small text-muted mb-0">Choose your preferred undergraduate or postgraduate major.</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card ssu-card p-4 border h-100">
+                <div class="fs-1 text-primary mb-2">2</div>
+                <h5 class="fw-bold">Fill Application</h5>
+                <p class="small text-muted mb-0">Submit personal details and previous academic performance.</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card ssu-card p-4 border h-100">
+                <div class="fs-1 text-primary mb-2">3</div>
+                <h5 class="fw-bold">Committee Review</h5>
+                <p class="small text-muted mb-0">Admissions committee assesses eligibility and entrance scores.</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card ssu-card p-4 border h-100">
+                <div class="fs-1 text-primary mb-2">4</div>
+                <h5 class="fw-bold">Student Enrollment</h5>
+                <p class="small text-muted mb-0">Accepted applicants receive student IDs and portal access.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- CAMPUS INVITATION BANNER -->
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-5">
+        <div class="row g-0 align-items-center">
+            <div class="col-lg-6">
+                <img src="/images/campus-range.png" alt="Sun Shine University Campus" class="img-fluid h-100 w-100" style="min-height: 280px; object-fit: cover;" />
+            </div>
+            <div class="col-lg-6 p-4 p-lg-5">
+                <span class="badge bg-warning text-dark px-3 py-1 mb-2 fw-bold text-uppercase">Admissions 2026</span>
+                <h3 class="fw-bold mb-2">Step Onto Sun Shine Campus</h3>
+                <p class="text-secondary small">
+                    Join a world-class academic community situated within our futuristic concentric rings campus. Explore state-of-the-art specialized research pavilions, smart lecture theaters, and vibrant student life.
+                </p>
+                <div class="d-flex flex-wrap gap-2 mt-3">
+                    <a asp-action="Apply" class="btn btn-ssu-gold px-4 py-2 fw-bold"><i class="bi bi-pencil-square me-1"></i> Apply Online</a>
+                    <a asp-controller="Home" asp-action="CampusLife" class="btn btn-outline-secondary px-3 py-2">Explore Campus Life</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ACTION BUTTONS -->
+    <div class="text-center mb-5">
+        <a asp-action="Apply" class="btn btn-ssu-gold btn-lg px-5 py-3 shadow fw-bold me-3">
+            <i class="bi bi-pencil-square me-2"></i> Start Online Application
+        </a>
+        <a asp-action="ApplicationStatus" class="btn btn-outline-primary btn-lg px-4 py-3">
+            <i class="bi bi-search me-2"></i> Track Existing Application
+        </a>
+    </div>
+
+    <!-- ELIGIBLE PROGRAMMES TABLE -->
+    <div class="card ssu-card p-4 border">
+        <h4 class="fw-bold mb-3">Available Degrees for Fall 2026 Intake</h4>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle ssu-table">
+                <thead>
+                    <tr>
+                        <th>Code</th>
+                        <th>Programme Title</th>
+                        <th>Degree Level</th>
+                        <th>Department</th>
+                        <th>Duration</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var p in programmes)
+                    {
+                        <tr>
+                            <td class="fw-bold text-primary">@p.Code</td>
+                            <td class="fw-semibold">@p.Name</td>
+                            <td><span class="badge badge-gold">@p.DegreeType</span></td>
+                            <td>@p.Department?.Code</td>
+                            <td>@p.DurationYears Years</td>
+                            <td>
+                                <a asp-action="Apply" asp-route-programmeId="@p.Id" class="btn btn-sm btn-outline-primary">
+                                    Apply Now &rarr;
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

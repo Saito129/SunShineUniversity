@@ -1,0 +1,44 @@
+@model List<CourseOffering>
+@{
+    ViewData["Title"] = "Assigned Courses - SSU Faculty";
+    Layout = "_FacultyLayout";
+}
+
+<div class="mb-4">
+    <h2 class="fw-bold text-dark mb-0">Assigned Instructional Courses</h2>
+    <p class="text-muted small mb-0">Current academic term teaching assignments and enrollment capacities</p>
+</div>
+
+<div class="row g-4">
+    @foreach (var o in Model)
+    {
+        <div class="col-lg-6">
+            <div class="card ssu-card h-100 p-4 border">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="badge bg-primary">@o.Course?.Code</span>
+                    <span class="badge bg-secondary">@o.SectionCode</span>
+                </div>
+                <h4 class="fw-bold mb-2">@o.Course?.Title</h4>
+                <p class="text-secondary small mb-3">@o.Course?.Description</p>
+
+                <div class="bg-light p-3 rounded small mb-3">
+                    <div class="row g-2">
+                        <div class="col-6"><strong>Credits:</strong> @o.Course?.Credits cr</div>
+                        <div class="col-6"><strong>Room:</strong> @o.Classroom</div>
+                        <div class="col-6"><strong>Schedule:</strong> @o.ScheduleDays @o.StartTime.ToString(@"hh\:mm")-@o.EndTime.ToString(@"hh\:mm")</div>
+                        <div class="col-6"><strong>Capacity:</strong> @o.EnrolledCount / @o.Capacity students</div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mt-auto border-top pt-3">
+                    <a asp-action="Roster" asp-route-offeringId="@o.Id" class="btn btn-outline-primary btn-sm">
+                        <i class="bi bi-people me-1"></i> View Student Roster (@o.EnrolledCount)
+                    </a>
+                    <a asp-action="Attendance" asp-route-offeringId="@o.Id" class="btn btn-ssu-gold btn-sm">
+                        <i class="bi bi-clipboard-check me-1"></i> Record Attendance
+                    </a>
+                </div>
+            </div>
+        </div>
+    }
+</div>

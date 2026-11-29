@@ -1,0 +1,103 @@
+@model AdmissionApplication?
+@{
+    ViewData["Title"] = "Track Admission Application - Sun Shine University";
+}
+
+<div class="bg-primary py-4 text-white">
+    <div class="container text-center">
+        <h2 class="fw-bold mb-1">Track Admission Application</h2>
+        <p class="small mb-0 text-white-50">Check real-time committee review, document status, and admission decisions</p>
+    </div>
+</div>
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <!-- SEARCH CARD -->
+            <div class="card ssu-card p-4 border mb-4">
+                <form method="get" asp-action="ApplicationStatus">
+                    <label class="form-label fw-bold small">Enter Application Number</label>
+                    <div class="input-group">
+                        <input type="text" name="appNumber" class="form-control" placeholder="e.g. SSU-APP-2026-0001" value="@Context.Request.Query["appNumber"]" required />
+                        <button type="submit" class="btn btn-ssu-gold fw-bold px-4">
+                            <i class="bi bi-search me-1"></i> Track Status
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            @if (ViewBag.ErrorMessage != null)
+            {
+                <div class="alert alert-warning" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i> @ViewBag.ErrorMessage
+                </div>
+            }
+
+            @if (Model != null)
+            {
+                <div class="card ssu-card p-4 border shadow-sm">
+                    <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                        <div>
+                            <span class="text-muted small">Application Number</span>
+                            <h4 class="fw-bold text-primary mb-0">@Model.ApplicationNumber</h4>
+                        </div>
+                        <div>
+                            @{
+                                string badgeClass = Model.Status switch
+                                {
+                                    ApplicationStatus.Accepted => "bg-success fs-6",
+                                    ApplicationStatus.Rejected => "bg-danger fs-6",
+                                    ApplicationStatus.UnderReview => "bg-warning text-dark fs-6",
+                                    _ => "bg-primary fs-6"
+                                };
+                            }
+                            <span class="badge @badgeClass px-3 py-2">@Model.Status</span>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-4 small">
+                        <div class="col-md-6">
+                            <span class="text-muted">Applicant Name:</span>
+                            <div class="fw-bold fs-6">@Model.FullName</div>
+                        </div>
+                        <div class="col-md-6">
+                            <span class="text-muted">Email:</span>
+                            <div class="fw-bold">@Model.Email</div>
+                        </div>
+                        <div class="col-md-6">
+                            <span class="text-muted">Degree Applied For:</span>
+                            <div class="fw-bold text-dark">@Model.Programme?.Name (@Model.Programme?.DegreeType)</div>
+                        </div>
+                        <div class="col-md-6">
+                            <span class="text-muted">Intake:</span>
+                            <div class="fw-bold">@Model.PreferredIntake</div>
+                        </div>
+                    </div>
+
+                    <!-- COMMITTEE REMARKS -->
+                    <div class="bg-light p-3 rounded mb-4">
+                        <h6 class="fw-bold small text-muted text-uppercase mb-1">Admissions Review Committee Notes:</h6>
+                        <p class="mb-0 text-secondary small">
+                            @(string.IsNullOrWhiteSpace(Model.AdminReviewRemarks) ? "Your application is currently under formal academic review by the departmental faculty committee." : Model.AdminReviewRemarks)
+                        </p>
+                    </div>
+
+                    @if (Model.Status == ApplicationStatus.Accepted && Model.ConvertedStudent != null)
+                    {
+                        <div class="alert alert-success d-flex align-items-center gap-3">
+                            <i class="bi bi-patch-check-fill fs-2"></i>
+                            <div>
+                                <h6 class="fw-bold mb-1">Congratulations! You have been accepted to SSU!</h6>
+                                <div class="small">
+                                    Official Student Number: <strong>@Model.ConvertedStudent.StudentNumber</strong>.<br />
+                                    You can now log in to the Student Portal to begin course pre-registration.
+                                </div>
+                                <a asp-controller="Account" asp-action="Login" class="btn btn-sm btn-success mt-2">Go to Student Login &rarr;</a>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>

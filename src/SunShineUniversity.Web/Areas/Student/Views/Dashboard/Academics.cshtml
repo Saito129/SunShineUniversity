@@ -1,0 +1,88 @@
+@model List<StudentAcademicRecord>
+@{
+    ViewData["Title"] = "Academic Progression - SSU";
+    Layout = "_StudentLayout";
+    var student = ViewBag.Student as Student;
+    int totalCreditsRequired = student?.Programme?.CreditRequirement ?? 120;
+    int earnedCredits = student?.EarnedCredits ?? 0;
+    int progressPercent = Math.Min(100, (int)(((double)earnedCredits / totalCreditsRequired) * 100));
+}
+
+<div class="mb-4">
+    <h2 class="fw-bold text-dark mb-0">My Academic Progress</h2>
+    <p class="text-muted small mb-0">Degree completion tracking, credits earned, and historical grades</p>
+</div>
+
+<!-- DEGREE PROGRESS BAR -->
+<div class="card ssu-card p-4 border mb-4 shadow-sm">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <h5 class="fw-bold mb-0">Overall Degree Credit Completion</h5>
+        <span class="fw-bold text-primary fs-5">@earnedCredits / @totalCreditsRequired Credits (@progressPercent%)</span>
+    </div>
+    <div class="progress mb-3" style="height: 16px;">
+        <div class="progress-bar bg-success progress-bar-striped progress-bar-animated" role="progressbar" style="width: @progressPercent%;">
+            @progressPercent%
+        </div>
+    </div>
+    <div class="row text-center small text-muted">
+        <div class="col-4"><strong>Current Semester:</strong> @student?.CurrentSemester</div>
+        <div class="col-4"><strong>Completed Credits:</strong> @earnedCredits</div>
+        <div class="col-4"><strong>Remaining Credits:</strong> @(totalCreditsRequired - earnedCredits)</div>
+    </div>
+</div>
+
+<!-- COMPLETED COURSES & GRADES -->
+<div class="card ssu-card border shadow-sm">
+    <div class="card-header bg-white py-3">
+        <h5 class="fw-bold mb-0 text-dark"><i class="bi bi-journal-check me-2 text-primary"></i>Historical Academic Records</h5>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle ssu-table mb-0">
+            <thead>
+                <tr>
+                    <th>Term</th>
+                    <th>Course Code</th>
+                    <th>Subject Title</th>
+                    <th>Credits</th>
+                    <th>Marks</th>
+                    <th>Letter Grade</th>
+                    <th>Grade Points</th>
+                    <th>Result</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="8" class="text-center py-4 text-muted">No completed course grades recorded yet (First semester student).</td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var rec in Model)
+                    {
+                        <tr>
+                            <td>Semester @rec.SemesterNumber</td>
+                            <td class="fw-bold text-primary">@rec.Course?.Code</td>
+                            <td class="fw-semibold">@rec.Course?.Title</td>
+                            <td><span class="badge badge-gold">@rec.CreditsEarned cr</span></td>
+                            <td>@rec.Marks.ToString("0.0")%</td>
+                            <td><span class="badge bg-primary">@rec.LetterGrade</span></td>
+                            <td class="fw-bold">@rec.GradePoints.ToString("0.0")</td>
+                            <td>
+                                @if (rec.IsPassed)
+                                {
+                                    <span class="badge bg-success">Passed</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">Backlog</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,314 @@
+/* SUN SHINE UNIVERSITY (SSU) ENTERPRISE BRAND STYLES */
+:root {
+    --ssu-navy: #10243A;
+    --ssu-blue: #2457C5;
+    --ssu-gold: #D8A744;
+    --ssu-gold-hover: #c49432;
+    --ssu-bg: #F6F8FB;
+    --ssu-surface: #FFFFFF;
+    --ssu-teal: #158A78;
+    --ssu-red: #D64545;
+    --ssu-slate: #344256;
+    --ssu-muted: #64748B;
+    --ssu-border: #E2E8F0;
+    --ssu-sidebar-w: 260px;
+}
+
+body {
+    font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    background-color: var(--ssu-bg);
+    color: var(--ssu-slate);
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+/* NAVBAR */
+.ssu-navbar {
+    background-color: var(--ssu-navy);
+    border-bottom: 3px solid var(--ssu-gold);
+    box-shadow: 0 4px 12px rgba(16, 36, 58, 0.15);
+    padding: 0.6rem 1rem;
+}
+
+.ssu-navbar .navbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: #FFFFFF !important;
+    font-weight: 700;
+    font-size: 1.25rem;
+    letter-spacing: 0.5px;
+}
+
+.ssu-brand-crest {
+    height: 48px;
+    width: auto;
+    object-fit: contain;
+    border-radius: 4px;
+}
+
+.ssu-brand-text {
+    line-height: 1.2;
+}
+
+.ssu-brand-title {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: #FFFFFF;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+}
+
+.ssu-brand-tagline {
+    font-size: 0.75rem;
+    color: var(--ssu-gold);
+    font-weight: 500;
+    letter-spacing: 0.4px;
+}
+
+.ssu-nav-link {
+    color: rgba(255, 255, 255, 0.85) !important;
+    font-size: 0.95rem;
+    font-weight: 500;
+    padding: 0.5rem 0.85rem !important;
+    transition: all 0.2s ease-in-out;
+    border-radius: 4px;
+}
+
+.ssu-nav-link:hover, .ssu-nav-link.active {
+    color: #FFFFFF !important;
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.btn-ssu-gold {
+    background-color: var(--ssu-gold);
+    color: var(--ssu-navy);
+    font-weight: 600;
+    border: none;
+    transition: all 0.2s;
+}
+
+.btn-ssu-gold:hover {
+    background-color: var(--ssu-gold-hover);
+    color: var(--ssu-navy);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(216, 167, 68, 0.3);
+}
+
+.btn-ssu-primary {
+    background-color: var(--ssu-navy);
+    color: #FFFFFF;
+    font-weight: 600;
+    border: 1px solid var(--ssu-navy);
+}
+
+.btn-ssu-primary:hover {
+    background-color: #0b1a2b;
+    color: #FFFFFF;
+}
+
+.btn-ssu-secondary {
+    background-color: var(--ssu-blue);
+    color: #FFFFFF;
+    font-weight: 600;
+    border: none;
+}
+
+.btn-ssu-secondary:hover {
+    background-color: #1a43a0;
+    color: #FFFFFF;
+}
+
+/* HERO SECTION */
+.ssu-hero {
+    position: relative;
+    background: linear-gradient(135deg, rgba(16, 36, 58, 0.88), rgba(36, 87, 197, 0.75)), url('/images/campus-hero.png');
+    background-size: cover;
+    background-position: center;
+    color: #FFFFFF;
+    padding: 5.5rem 0;
+    box-shadow: inset 0 0 100px rgba(0, 0, 0, 0.5);
+}
+
+.ssu-hero-crest {
+    max-height: 120px;
+    filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.4));
+    margin-bottom: 1.5rem;
+}
+
+.ssu-hero-title {
+    font-size: 2.75rem;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    line-height: 1.2;
+    margin-bottom: 1.25rem;
+}
+
+.ssu-hero-lead {
+    font-size: 1.2rem;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.9);
+    max-width: 750px;
+    margin: 0 auto 2rem auto;
+}
+
+/* CARDS & CONTAINERS */
+.ssu-card {
+    background: var(--ssu-surface);
+    border: 1px solid var(--ssu-border);
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(16, 36, 58, 0.04);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.ssu-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(16, 36, 58, 0.08);
+}
+
+.ssu-card-header {
+    background: transparent;
+    border-bottom: 1px solid var(--ssu-border);
+    padding: 1rem 1.25rem;
+    font-weight: 600;
+    color: var(--ssu-navy);
+}
+
+/* STATS WIDGETS */
+.ssu-stat-box {
+    background: var(--ssu-surface);
+    border-radius: 8px;
+    border-left: 4px solid var(--ssu-blue);
+    padding: 1.25rem;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+.ssu-stat-gold { border-left-color: var(--ssu-gold); }
+.ssu-stat-teal { border-left-color: var(--ssu-teal); }
+.ssu-stat-red { border-left-color: var(--ssu-red); }
+
+.ssu-stat-value {
+    font-size: 1.85rem;
+    font-weight: 700;
+    color: var(--ssu-navy);
+}
+
+.ssu-stat-label {
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--ssu-muted);
+}
+
+/* PORTAL SIDEBAR */
+.ssu-portal-wrapper {
+    display: flex;
+    flex: 1;
+}
+
+.ssu-sidebar {
+    width: var(--ssu-sidebar-w);
+    background-color: var(--ssu-navy);
+    color: #FFFFFF;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.ssu-sidebar-header {
+    padding: 1.25rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.ssu-sidebar-nav {
+    padding: 1rem 0;
+    flex: 1;
+    overflow-y: auto;
+}
+
+.ssu-sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1.25rem;
+    color: rgba(255, 255, 255, 0.8);
+    text-decoration: none;
+    font-size: 0.95rem;
+    font-weight: 500;
+    transition: all 0.2s;
+    border-left: 3px solid transparent;
+}
+
+.ssu-sidebar-link:hover, .ssu-sidebar-link.active {
+    color: #FFFFFF;
+    background-color: rgba(255, 255, 255, 0.08);
+    border-left-color: var(--ssu-gold);
+}
+
+.ssu-portal-content {
+    flex: 1;
+    padding: 1.75rem;
+    background-color: var(--ssu-bg);
+    overflow-y: auto;
+}
+
+/* TABLES */
+.ssu-table {
+    background: #FFFFFF;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.ssu-table thead {
+    background-color: #F1F5F9;
+    color: var(--ssu-navy);
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+}
+
+/* BADGES */
+.badge-core { background-color: var(--ssu-navy); color: #fff; }
+.badge-elective { background-color: var(--ssu-blue); color: #fff; }
+.badge-gold { background-color: var(--ssu-gold); color: var(--ssu-navy); font-weight: 600; }
+.badge-teal { background-color: var(--ssu-teal); color: #fff; }
+
+/* FOOTER */
+.ssu-footer {
+    background-color: var(--ssu-navy);
+    color: #94A3B8;
+    padding: 3rem 0 1.5rem 0;
+    margin-top: auto;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.ssu-footer h5 {
+    color: #FFFFFF;
+    font-weight: 600;
+    margin-bottom: 1.25rem;
+    font-size: 1.05rem;
+}
+
+.ssu-footer a {
+    color: #94A3B8;
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.ssu-footer a:hover {
+    color: var(--ssu-gold);
+}
+
+/* PRINT REGISTRATION RECEIPT */
+@media print {
+    body { background: #FFFFFF; color: #000; }
+    .no-print { display: none !important; }
+    .ssu-print-card { box-shadow: none !important; border: 1px solid #000 !important; }
+}

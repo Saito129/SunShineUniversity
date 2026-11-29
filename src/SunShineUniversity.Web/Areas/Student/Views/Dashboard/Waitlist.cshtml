@@ -1,0 +1,56 @@
+@model List<WaitlistEntry>
+@{
+    ViewData["Title"] = "Waitlist Management - SSU";
+    Layout = "_StudentLayout";
+}
+
+<div class="mb-4">
+    <h2 class="fw-bold text-dark mb-0">My Course Waitlists</h2>
+    <p class="text-muted small mb-0">Track your position in waitlists for capped capacity offerings</p>
+</div>
+
+<div class="card ssu-card border shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle ssu-table mb-0">
+            <thead>
+                <tr>
+                    <th>Waitlist Position</th>
+                    <th>Course Code</th>
+                    <th>Course Title</th>
+                    <th>Schedule</th>
+                    <th>Date Joined</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="6" class="text-center py-5 text-muted">
+                            <i class="bi bi-hourglass-top fs-2"></i>
+                            <div class="mt-2">You are not currently on any course waitlists.</div>
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var w in Model)
+                    {
+                        <tr>
+                            <td>
+                                <span class="badge bg-warning text-dark fs-6 px-3 py-1">Position #@w.Position</span>
+                            </td>
+                            <td class="fw-bold text-primary">@w.CourseOffering?.Course?.Code</td>
+                            <td class="fw-semibold">@w.CourseOffering?.Course?.Title</td>
+                            <td class="small">@w.CourseOffering?.ScheduleDays @w.CourseOffering?.StartTime.ToString(@"hh\:mm")-@w.CourseOffering?.EndTime.ToString(@"hh\:mm")</td>
+                            <td class="small text-muted">@w.JoinedAt.ToString("dd MMM yyyy, hh:mm tt")</td>
+                            <td>
+                                <span class="badge bg-primary">@w.Status</span>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

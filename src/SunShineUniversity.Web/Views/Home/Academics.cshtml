@@ -1,0 +1,92 @@
+@model List<Department>
+@{
+    ViewData["Title"] = "Academics & Schools - Sun Shine University";
+}
+
+<div class="bg-primary py-5 text-white">
+    <div class="container text-center">
+        <h1 class="display-5 fw-bold">Academic Schools & Faculties</h1>
+        <p class="lead mb-0 text-white-50">Explore our departments, curricula, and courses</p>
+    </div>
+</div>
+
+<div class="container py-5">
+    <div class="text-center max-w-700 mx-auto mb-5">
+        <div class="badge bg-primary-subtle text-primary px-3 py-1 fw-semibold text-uppercase mb-2">Curriculum & Research</div>
+        <h2 class="display-6 fw-bold text-dark">Distinguished Academic Faculties & Pavilions</h2>
+        <p class="text-muted">Interdisciplinary learning across specialized architectural rings with world-class computational and experimental facilities.</p>
+    </div>
+
+    <div class="row g-4 mb-5">
+        @foreach (var dept in Model)
+        {
+            <div class="col-lg-6">
+                <div class="card ssu-card h-100 border rounded-4 overflow-hidden shadow-sm">
+                    <div class="position-relative">
+                        <img src="@dept.GetDisplayImage()" class="card-img-top" alt="@dept.Name" style="height: 250px; object-fit: cover;" />
+                        <span class="badge bg-primary position-absolute top-0 end-0 m-3 px-3 py-2 fs-6 shadow fw-bold">@dept.Code</span>
+                    </div>
+                    <div class="card-body p-4 d-flex flex-column">
+                        <h3 class="fw-bold mb-1 text-dark">@dept.Name</h3>
+                        <div class="text-muted small mb-3"><i class="bi bi-geo-alt-fill text-warning me-1"></i>@dept.Building</div>
+                        <p class="text-secondary small">@dept.Description</p>
+                        
+                        <div class="border-top pt-3 mt-auto">
+                            <h6 class="fw-bold small text-uppercase text-muted mb-2">Accredited Degree Programmes:</h6>
+                            <ul class="list-unstyled mb-3">
+                                @if (dept.Programmes.Any())
+                                {
+                                    @foreach (var prog in dept.Programmes)
+                                    {
+                                        <li class="mb-1">
+                                            <a asp-action="ProgrammeDetails" asp-route-id="@prog.Id" class="text-decoration-none fw-semibold">
+                                                <i class="bi bi-arrow-right-short text-primary"></i> @prog.Name <span class="badge bg-light text-dark border ms-1">@prog.DegreeType</span>
+                                            </a>
+                                        </li>
+                                    }
+                                }
+                                else
+                                {
+                                    <li class="text-muted small">Undergraduate and Postgraduate curricula undergoing annual review.</li>
+                                }
+                            </ul>
+
+                            <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                                <span class="small text-muted"><strong>Dean/Coordinator:</strong> @dept.CoordinatorName</span>
+                                <a asp-action="Programmes" asp-route-departmentId="@dept.Id" class="btn btn-outline-primary btn-sm">View Degrees &rarr;</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- ADVANCED LEARNING ENVIRONMENTS & AUDITORIUMS -->
+    <div class="card border-0 shadow rounded-4 overflow-hidden">
+        <div class="card-header bg-dark text-white p-4">
+            <span class="badge bg-warning text-dark px-3 py-1 mb-2 fw-bold text-uppercase">Academic Facilities</span>
+            <h3 class="fw-bold mb-0">High-Tech Amphitheaters & Smart Lecture Theaters</h3>
+        </div>
+        <div class="card-body p-4 p-lg-5 bg-white">
+            <div class="row g-5 align-items-center">
+                <div class="col-lg-6">
+                    <img src="/images/facility-lecture-hall.png" alt="Smart Lecture Amphitheater" class="img-fluid rounded-4 shadow" />
+                </div>
+                <div class="col-lg-6">
+                    <div class="badge bg-primary text-white mb-2 px-3 py-1">Smart Classroom Tech</div>
+                    <h3 class="fw-bold mb-3">Next-Generation Collaborative Amphitheaters</h3>
+                    <p class="text-secondary">
+                        Every lecture space at Sun Shine University is engineered to support interactive and hybrid instruction. Featuring ultra-wide scientific display systems capable of rendering 3D molecular structures, genetic sequences, and algorithmic simulations in real time.
+                    </p>
+                    <ul class="list-unstyled text-secondary small mb-4">
+                        <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i> Individual student workstations with integrated SSU Crest digital touchpoints and power delivery.</li>
+                        <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i> High-fidelity acoustic architecture ensuring clear audio throughout tiered seating.</li>
+                        <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i> Automated multi-angle lecture capture seamlessly linked to the Student Academic Portal.</li>
+                    </ul>
+                    <a asp-action="CampusLife" class="btn btn-ssu-primary px-4 py-2">Explore Campus Life & Facilities</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

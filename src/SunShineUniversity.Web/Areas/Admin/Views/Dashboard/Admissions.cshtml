@@ -1,0 +1,79 @@
+@model List<AdmissionApplication>
+@{
+    ViewData["Title"] = "Admissions Review & Conversion - SSU Admin";
+    Layout = "_AdminLayout";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold text-dark mb-0">Admissions Review & Enrollment</h2>
+        <p class="text-muted small mb-0">Process applicant applications and convert accepted candidates into active students</p>
+    </div>
+</div>
+
+<div class="card ssu-card border shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle ssu-table mb-0">
+            <thead>
+                <tr>
+                    <th>Application Ref</th>
+                    <th>Applicant Name</th>
+                    <th>Degree Applied For</th>
+                    <th>Prior Qualification</th>
+                    <th>Score / CGPA</th>
+                    <th>Intake</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var app in Model)
+                {
+                    <tr>
+                        <td class="fw-bold text-primary">@app.ApplicationNumber</td>
+                        <td>
+                            <div class="fw-semibold">@app.FullName</div>
+                            <div class="small text-muted">@app.Email • @app.PhoneNumber</div>
+                        </td>
+                        <td>@app.Programme?.Name</td>
+                        <td class="small">@app.PreviousQualification (@app.PassingYear)</td>
+                        <td class="fw-bold">@app.MarksOrCGPA.ToString("0.00")%</td>
+                        <td>@app.PreferredIntake</td>
+                        <td>
+                            @if (app.Status == ApplicationStatus.Accepted)
+                            {
+                                <span class="badge bg-success">Accepted & Converted</span>
+                            }
+                            else if (app.Status == ApplicationStatus.Rejected)
+                            {
+                                <span class="badge bg-danger">Rejected</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-warning text-dark">Under Review</span>
+                            }
+                        </td>
+                        <td>
+                            @if (app.Status != ApplicationStatus.Accepted)
+                            {
+                                <form asp-action="AcceptApplicant" method="post" class="d-inline" onsubmit="return confirm('Accept this applicant and automatically provision an official SSU Student Profile and Roll Number?');">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@app.Id" />
+                                    <button type="submit" class="btn btn-sm btn-success fw-bold">
+                                        <i class="bi bi-person-check-fill me-1"></i> Accept & Convert
+                                    </button>
+                                </form>
+                            }
+                            else
+                            {
+                                <span class="text-success small fw-semibold">
+                                    <i class="bi bi-check-circle-fill me-1"></i> Student ID Provisioned
+                                </span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

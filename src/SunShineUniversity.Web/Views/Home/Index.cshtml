@@ -1,0 +1,360 @@
+@{
+    ViewData["Title"] = "Sun Shine University — Learn. Lead. Illuminate.";
+    var departments = ViewBag.Departments as List<Department> ?? new();
+    var featuredProgrammes = ViewBag.FeaturedProgrammes as List<Programme> ?? new();
+    var announcements = ViewBag.Announcements as List<Announcement> ?? new();
+}
+
+<!-- HERO SECTION -->
+<section class="ssu-hero text-center">
+    <div class="container py-lg-5">
+        <img src="/images/ssu-crest.png" alt="Sun Shine University Crest" class="ssu-hero-crest" />
+        <div class="badge bg-warning text-dark px-3 py-2 text-uppercase fw-bold mb-3 tracking-wide">
+            <i class="bi bi-mortarboard-fill me-1"></i> Admissions Open for Academic Year 2026–2027
+        </div>
+        <h1 class="ssu-hero-title">Building Tomorrow's Leaders Through Knowledge & Innovation</h1>
+        <p class="ssu-hero-lead">
+            Welcome to Sun Shine University (SSU). An institution committed to rigorous academic discovery, cutting-edge engineering, and transformative student experience.
+        </p>
+        <div class="d-flex flex-wrap justify-content-center gap-3">
+            <a asp-controller="Admissions" asp-action="Apply" class="btn btn-ssu-gold btn-lg px-4 py-3 shadow">
+                <i class="bi bi-send-fill me-2"></i> Apply for 2026
+            </a>
+            <a asp-controller="Home" asp-action="Programmes" class="btn btn-outline-light btn-lg px-4 py-3">
+                <i class="bi bi-journal-bookmark me-2"></i> Explore Programmes
+            </a>
+            <a asp-area="Student" asp-controller="Dashboard" asp-action="Index" class="btn btn-ssu-secondary btn-lg px-4 py-3 shadow">
+                <i class="bi bi-person-badge me-2"></i> Student Portal
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- QUICK STATS BAR -->
+<section class="py-4 bg-white border-bottom shadow-sm">
+    <div class="container">
+        <div class="row text-center g-3">
+            <div class="col-6 col-md-3">
+                <div class="fs-2 fw-bold text-primary">@ViewBag.TotalDepartments</div>
+                <div class="text-muted small text-uppercase fw-semibold">Academic Schools</div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="fs-2 fw-bold text-primary">@ViewBag.TotalCourses+</div>
+                <div class="text-muted small text-uppercase fw-semibold">Accredited Courses</div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="fs-2 fw-bold text-primary">@ViewBag.TotalFaculty</div>
+                <div class="text-muted small text-uppercase fw-semibold">Distinguished Faculty</div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="fs-2 fw-bold text-primary">100%</div>
+                <div class="text-muted small text-uppercase fw-semibold">Digital Academic Portal</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ABOUT SSU & MESSAGE -->
+<section class="py-5">
+    <div class="container py-lg-3">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <div class="badge bg-primary-subtle text-primary mb-2 px-3 py-1 fw-semibold text-uppercase">About Our Institution</div>
+                <h2 class="display-6 fw-bold text-dark mb-3">A Heritage of Academic Rigor and Future-Forward Research</h2>
+                <p class="text-secondary lead">
+                    At Sun Shine University, education transcends conventional classroom boundaries. Our campus provides world-class infrastructure, high-performance computing centers, and advanced laboratories.
+                </p>
+                <p class="text-secondary">
+                    Our digital university management system provides seamless course registration, prerequisites verification, automated timetable conflict detection, and academic advising designed with enterprise-grade software standards.
+                </p>
+                <div class="d-flex gap-3 mt-4">
+                    <a asp-controller="Home" asp-action="About" class="btn btn-ssu-primary px-4 py-2">Read About SSU Philosophy</a>
+                    <a asp-controller="Home" asp-action="Academics" class="btn btn-outline-secondary px-4 py-2">Academic Structure</a>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-lg overflow-hidden rounded-4">
+                    <img src="/images/campus-range.png" alt="Sun Shine University Concentric Campus" class="img-fluid" style="height: 380px; object-fit: cover;" />
+                    <div class="card-body bg-dark text-white p-4">
+                        <h5 class="fw-bold mb-1 text-warning"><i class="bi bi-buildings me-2"></i>Sun Shine Concentric Ring Campus</h5>
+                        <p class="small text-white-50 mb-0">Futuristic concentric campus architecture with illuminated ceremonial grand entrance arch, interconnected ring roads, and dedicated specialized faculty pavilions.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ACADEMIC SCHOOLS & DEPARTMENTS (WITH VISUAL FACULTY PAVILIONS) -->
+<section class="py-5 bg-white border-top border-bottom">
+    <div class="container py-lg-3">
+        <div class="text-center max-w-700 mx-auto mb-5">
+            <div class="badge bg-secondary-subtle text-secondary px-3 py-1 fw-semibold text-uppercase mb-2">Schools & Faculties</div>
+            <h2 class="display-6 fw-bold text-dark">World-Class Academic Pavilions</h2>
+            <p class="text-muted">Interdisciplinary discovery across specialized research facilities designed for future pioneers.</p>
+        </div>
+
+        <div class="row g-4">
+            @foreach (var dept in departments)
+            {
+                <div class="col-lg-4 col-md-6">
+                    <div class="card h-100 ssu-card border overflow-hidden shadow-sm">
+                        <div class="position-relative">
+                            <img src="@dept.GetDisplayImage()" class="card-img-top" alt="@dept.Name" style="height: 200px; object-fit: cover;" />
+                            <span class="badge bg-primary position-absolute top-0 end-0 m-3 px-3 py-1 shadow fw-bold">@dept.Code</span>
+                        </div>
+                        <div class="card-body p-3 d-flex flex-column">
+                            <h5 class="fw-bold mb-2 text-dark">@dept.Name</h5>
+                            <p class="text-muted small flex-grow-1">@dept.Description</p>
+                            <div class="bg-light p-2 rounded-2 mb-3 small text-muted">
+                                <i class="bi bi-geo-alt-fill text-warning me-1"></i> @dept.Building
+                            </div>
+                            <div class="border-top pt-2 small d-flex justify-content-between align-items-center mt-auto">
+                                <span class="text-muted"><i class="bi bi-person-fill text-primary me-1"></i> @dept.CoordinatorName</span>
+                                <a asp-controller="Home" asp-action="Programmes" asp-route-departmentId="@dept.Id" class="text-decoration-none fw-semibold">
+                                    Explore Degrees &rarr;
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- CAMPUS FACILITIES SHOWCASE -->
+<section class="py-5 bg-light border-bottom">
+    <div class="container py-lg-3">
+        <div class="text-center max-w-700 mx-auto mb-5">
+            <div class="badge bg-primary-subtle text-primary px-3 py-1 fw-semibold text-uppercase mb-2">Campus Experience</div>
+            <h2 class="display-6 fw-bold text-dark">State-of-the-Art University Facilities</h2>
+            <p class="text-muted">World-class infrastructure designed to foster intellectual discovery, collaborative wellness, and vibrant student community.</p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden ssu-card">
+                    <img src="/images/facility-canteen.png" alt="Sun Shine University Canteen" class="img-fluid" style="height: 240px; object-fit: cover;" />
+                    <div class="card-body p-4 d-flex flex-column">
+                        <div class="badge bg-warning text-dark px-2 py-1 mb-2 align-self-start fw-bold">Dining & Nutrition</div>
+                        <h4 class="fw-bold mb-2">Central Dining Canteen</h4>
+                        <p class="text-secondary small flex-grow-1">
+                            A grand illuminated domed dining pavilion featuring multi-cuisine food courts, artisanal barista bars, organic salad counters, and scenic parkside seating.
+                        </p>
+                        <a asp-action="CampusLife" class="text-decoration-none fw-semibold small mt-2">Explore Campus Dining &rarr;</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden ssu-card">
+                    <img src="/images/facility-lecture-hall.png" alt="Smart Lecture Hall & Auditorium" class="img-fluid" style="height: 240px; object-fit: cover;" />
+                    <div class="card-body p-4 d-flex flex-column">
+                        <div class="badge bg-primary text-white px-2 py-1 mb-2 align-self-start fw-bold">Academics & Pedagogy</div>
+                        <h4 class="fw-bold mb-2">Smart Lecture Amphitheaters</h4>
+                        <p class="text-secondary small flex-grow-1">
+                            High-definition curved display walls, interactive student terminals with SSU crest integration, surround acoustic engineering, and live digital lecture capture.
+                        </p>
+                        <a asp-action="Academics" class="text-decoration-none fw-semibold small mt-2">Explore Learning Spaces &rarr;</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden ssu-card">
+                    <img src="/images/campus-faculties-grid.png" alt="Six Specialized Research Pavilions" class="img-fluid" style="height: 240px; object-fit: cover;" />
+                    <div class="card-body p-4 d-flex flex-column">
+                        <div class="badge bg-success text-white px-2 py-1 mb-2 align-self-start fw-bold">Research Infrastructure</div>
+                        <h4 class="fw-bold mb-2">Six Dedicated Faculty Pavilions</h4>
+                        <p class="text-secondary small flex-grow-1">
+                            Purpose-built architectural wings for Medical Sciences, Humanities, Nanosciences, Technology, Engineering, and Aerospace Sciences with specialized cleanrooms and simulators.
+                        </p>
+                        <a asp-action="About" class="text-decoration-none fw-semibold small mt-2">Explore Architectural Plan &rarr;</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</section>
+
+<!-- FEATURED PROGRAMMES -->
+<section class="py-5 bg-light">
+    <div class="container py-lg-3">
+        <div class="d-flex flex-wrap justify-content-between align-items-end mb-4">
+            <div>
+                <div class="badge bg-primary text-white mb-2 px-3 py-1 fw-semibold text-uppercase">Degree Offerings</div>
+                <h2 class="display-6 fw-bold text-dark mb-0">Featured Academic Programmes</h2>
+            </div>
+            <a asp-controller="Home" asp-action="Programmes" class="btn btn-outline-primary">
+                View All Programmes <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+
+        <div class="row g-4">
+            @foreach (var prog in featuredProgrammes)
+            {
+                <div class="col-lg-6">
+                    <div class="card ssu-card h-100 p-4 border">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <span class="badge badge-gold px-3 py-1">@prog.DegreeType</span>
+                            <span class="text-muted small fw-semibold"><i class="bi bi-clock me-1"></i>@prog.DurationYears Years (@prog.TotalSemesters Semesters)</span>
+                        </div>
+                        <h4 class="fw-bold text-dark mb-2">@prog.Name</h4>
+                        <p class="text-secondary small mb-3">@prog.Description</p>
+                        <div class="bg-light p-3 rounded-3 mb-3 small">
+                            <div class="row">
+                                <div class="col-6"><strong>Credits:</strong> @prog.CreditRequirement Total</div>
+                                <div class="col-6"><strong>School:</strong> @prog.Department?.Code</div>
+                                <div class="col-12 mt-1"><strong>Eligibility:</strong> @prog.EligibilityCriteria</div>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mt-auto">
+                            <a asp-controller="Home" asp-action="ProgrammeDetails" asp-route-id="@prog.Id" class="btn btn-outline-secondary btn-sm">
+                                <i class="bi bi-info-circle me-1"></i> Curriculum & Details
+                            </a>
+                            <a asp-controller="Admissions" asp-action="Apply" asp-route-programmeId="@prog.Id" class="btn btn-ssu-gold btn-sm">
+                                <i class="bi bi-check-circle me-1"></i> Apply for this Degree
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- ANNOUNCEMENTS & EVENTS -->
+<section class="py-5 bg-white border-top">
+    <div class="container py-lg-3">
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="badge bg-danger-subtle text-danger px-3 py-1 fw-semibold text-uppercase mb-2">Official Notices</div>
+                <h3 class="fw-bold mb-4">University Announcements</h3>
+
+                @foreach (var ann in announcements)
+                {
+                    <div class="card mb-3 border-0 border-start border-4 border-primary shadow-sm p-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="badge bg-secondary-subtle text-dark">@ann.Category</span>
+                            <span class="text-muted small"><i class="bi bi-calendar3 me-1"></i>@ann.PublishedDate.ToString("dd MMM yyyy")</span>
+                        </div>
+                        <h5 class="fw-bold mb-1 text-dark">@ann.Title</h5>
+                        <p class="text-secondary small mb-0">@ann.Content</p>
+                    </div>
+                }
+            </div>
+
+            <div class="col-lg-5">
+                <div class="badge bg-warning-subtle text-dark px-3 py-1 fw-semibold text-uppercase mb-2">Academic Calendar</div>
+                <h3 class="fw-bold mb-4">Important Deadlines</h3>
+
+                <div class="card ssu-card p-4 border">
+                    <ul class="list-unstyled mb-0">
+                        <li class="d-flex gap-3 mb-3 pb-3 border-bottom">
+                            <div class="bg-primary text-white rounded p-2 text-center" style="min-width: 60px;">
+                                <div class="fw-bold fs-5">AUG</div>
+                                <div class="small">15</div>
+                            </div>
+                            <div>
+                                <h6 class="fw-bold mb-1">Fall Semester Commencement</h6>
+                                <p class="text-muted small mb-0">Regular teaching classes begin across all faculties.</p>
+                            </div>
+                        </li>
+                        <li class="d-flex gap-3 mb-3 pb-3 border-bottom">
+                            <div class="bg-warning text-dark rounded p-2 text-center" style="min-width: 60px;">
+                                <div class="fw-bold fs-5">SEP</div>
+                                <div class="small">30</div>
+                            </div>
+                            <div>
+                                <h6 class="fw-bold mb-1">Tuition Fee Clearance</h6>
+                                <p class="text-muted small mb-0">Deadline to clear semester invoices without late hold.</p>
+                            </div>
+                        </li>
+                        <li class="d-flex gap-3">
+                            <div class="bg-success text-white rounded p-2 text-center" style="min-width: 60px;">
+                                <div class="fw-bold fs-5">FEB</div>
+                                <div class="small">28</div>
+                            </div>
+                            <div>
+                                <h6 class="fw-bold mb-1">Course Add/Drop Window Closes</h6>
+                                <p class="text-muted small mb-0">Final registration confirmation submission deadline.</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FREQUENTLY ASKED QUESTIONS -->
+<section class="py-5 bg-light border-top">
+    <div class="container py-lg-3">
+        <div class="text-center max-w-700 mx-auto mb-5">
+            <div class="badge bg-info-subtle text-info px-3 py-1 fw-semibold text-uppercase mb-2">Student Inquiries</div>
+            <h2 class="display-6 fw-bold text-dark">Frequently Asked Questions</h2>
+            <p class="text-muted">Common questions about the SSU digital course registration system and admissions.</p>
+        </div>
+
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="accordion shadow-sm" id="faqAccordion">
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="headingOne">
+                            <button class="accordion-button fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne">
+                                How does the SSU Course Registration and Advising process work?
+                            </button>
+                        </h2>
+                        <div id="collapseOne" class="accordion-collapse collapse show" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body text-secondary small">
+                                Students select courses through their Student Portal within the registration window. The system performs automated prerequisite and credit load validations. Once submitted, your Academic Advisor reviews the plan. Upon advisor approval and fee clearance, you finalize the registration and download an official registration receipt.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="headingTwo">
+                            <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo">
+                                What happens if a course section is full?
+                            </button>
+                        </h2>
+                        <div id="collapseTwo" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body text-secondary small">
+                                When a course section reaches full capacity, you can join the automated waitlist. If an enrolled student drops the course or section capacity expands, waitlisted students are automatically promoted in priority order.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="headingThree">
+                            <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree">
+                                How can I clear financial holds?
+                            </button>
+                        </h2>
+                        <div id="collapseThree" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body text-secondary small">
+                                Navigate to the "Fee Details" tab in the Student Portal. You can inspect your semester invoice and execute an instant simulation payment through our demonstration sandbox gateway. Upon payment, the financial hold is automatically cleared.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CALL TO ACTION BANNER -->
+<section class="py-5 bg-dark text-white text-center">
+    <div class="container py-4">
+        <h2 class="fw-bold mb-3">Begin Your Journey with Sun Shine University</h2>
+        <p class="lead text-white-50 max-w-700 mx-auto mb-4">
+            Join a vibrant community of scholars, engineers, and future pioneers. Applications for undergraduate and postgraduate programmes are reviewed on a rolling basis.
+        </p>
+        <div class="d-flex justify-content-center gap-3">
+            <a asp-controller="Admissions" asp-action="Apply" class="btn btn-ssu-gold btn-lg px-4">
+                <i class="bi bi-pencil-square me-2"></i> Submit Online Application
+            </a>
+            <a asp-controller="Home" asp-action="Contact" class="btn btn-outline-light btn-lg px-4">
+                <i class="bi bi-telephone me-2"></i> Contact Admissions Office
+            </a>
+        </div>
+    </div>
+</section>

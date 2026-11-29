@@ -1,0 +1,129 @@
+@model StudentRegistration?
+@{
+    ViewData["Title"] = "Add / Drop / Withdrawal - SSU";
+    Layout = "_StudentLayout";
+    var student = ViewBag.Student as Student;
+    var offerings = ViewBag.Offerings as List<CourseOffering> ?? new();
+}
+
+<div class="mb-4">
+    <h2 class="fw-bold text-dark mb-0">Course Add / Drop / Withdrawal Workspace</h2>
+    <p class="text-muted small mb-0">Request course adjustments within the academic deadline</p>
+</div>
+
+@if (Model == null || !Model.IsFinalized)
+{
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle-fill me-2"></i> The Add/Drop module is available once you have finalized your official registration.
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        <!-- SUBMIT CHANGE PETITION -->
+        <div class="col-lg-5">
+            <div class="card ssu-card p-4 border shadow-sm">
+                <h5 class="fw-bold mb-3 text-primary border-bottom pb-2">
+                    <i class="bi bi-pencil-square me-2 text-warning"></i> Submit Course Change Request
+                </h5>
+
+                <form asp-action="RequestAddDrop" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="registrationId" value="@Model.Id" />
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Select Change Action *</label>
+                        <select name="type" class="form-select" required>
+                            <option value="Drop">Drop Course (Within Deadline)</option>
+                            <option value="Add">Add New Course Section</option>
+                            <option value="Withdraw">Withdraw from Course (With 'W' Grade)</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Select Target Course *</label>
+                        <select name="offeringId" class="form-select" required>
+                            <optgroup label="Currently Enrolled Courses (For Drop/Withdrawal)">
+                                @foreach (var item in Model.Items.Where(i => i.Status == RegistrationItemStatus.Registered))
+                                {
+                                    <option value="@item.CourseOfferingId">@item.CourseOffering?.Course?.Code - @item.CourseOffering?.Course?.Title</option>
+                                }
+                            </optgroup>
+                            <optgroup label="Other Available Courses (For Add)">
+                                @foreach (var o in offerings)
+                                {
+                                    <option value="@o.Id">@o.Course?.Code - @o.Course?.Title (@o.ScheduleDays)</option>
+                                }
+                            </optgroup>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Academic Reason for Request *</label>
+                        <textarea name="reason" class="form-control" rows="3" placeholder="Provide reason for dropping or adding this course..." required></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-ssu-gold w-100 fw-bold">
+                        <i class="bi bi-send-fill me-1"></i> Submit Change Petition
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- PETITION HISTORY -->
+        <div class="col-lg-7">
+            <div class="card ssu-card border shadow-sm">
+                <div class="card-header bg-white py-3">
+                    <h5 class="fw-bold mb-0 text-dark"><i class="bi bi-clock-history me-2 text-primary"></i>Submitted Change Petitions</h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle ssu-table mb-0 small">
+                        <thead>
+                            <tr>
+                                <th>Type</th>
+                                <th>Course</th>
+                                <th>Reason</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (!Model.ChangeRequests.Any())
+                            {
+                                <tr>
+                                    <td colspan="5" class="text-center py-4 text-muted">No change requests submitted yet.</td>
+                                </tr>
+                            }
+                            else
+                            {
+                                @foreach (var req in Model.ChangeRequests)
+                                {
+                                    <tr>
+                                        <td><span class="badge badge-gold">@req.ChangeType</span></td>
+                                        <td class="fw-bold">@req.CourseOffering?.Course?.Code</td>
+                                        <td>@req.Reason</td>
+                                        <td>@req.CreatedAt.ToString("dd MMM yyyy")</td>
+                                        <td>
+                                            @if (req.Status == ApprovalStatus.Approved)
+                                            {
+                                                <span class="badge bg-success">Approved</span>
+                                            }
+                                            else if (req.Status == ApprovalStatus.Rejected)
+                                            {
+                                                <span class="badge bg-danger">Rejected</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-warning text-dark">Pending Review</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+}

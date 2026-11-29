@@ -1,0 +1,23 @@
+@{
+    ViewData["Title"] = "Access Denied - Sun Shine University";
+}
+
+<div class="container py-5 text-center">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card ssu-card p-5 border">
+                <div class="text-danger display-1 mb-3">
+                    <i class="bi bi-shield-lock-fill"></i>
+                </div>
+                <h2 class="fw-bold text-dark mb-2">Access Denied (403)</h2>
+                <p class="text-secondary lead mb-4">
+                    You do not have the required role permissions to access this administrative resource.
+                </p>
+                <div class="d-flex justify-content-center gap-3">
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-primary">Return to Homepage</a>
+                    <a asp-controller="Account" asp-action="Login" class="btn btn-ssu-gold">Sign In with Permitted Account</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

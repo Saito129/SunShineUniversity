@@ -1,0 +1,85 @@
+@model List<StudentAcademicRecord>
+@{
+    ViewData["Title"] = "Academic Records & Transcript - SSU";
+    Layout = "_StudentLayout";
+    var student = ViewBag.Student as Student;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4 no-print">
+    <div>
+        <h2 class="fw-bold text-dark mb-0">Official Academic Records & Transcript</h2>
+        <p class="text-muted small mb-0">Cumulative Grade Point Average (CGPA) and Course Credit History</p>
+    </div>
+    <button onclick="window.print()" class="btn btn-outline-dark btn-sm">
+        <i class="bi bi-printer me-1"></i> Print Unofficial Transcript
+    </button>
+</div>
+
+<!-- TRANSCRIPT SHEET -->
+<div class="card ssu-card p-5 border ssu-print-card shadow-sm bg-white mx-auto" style="max-width: 850px;">
+    <div class="d-flex align-items-center justify-content-between border-bottom pb-3 mb-4">
+        <div class="d-flex align-items-center gap-3">
+            <img src="/images/ssu-crest.png" alt="SSU Logo" style="height: 65px;" />
+            <div>
+                <h4 class="fw-bold mb-0 text-dark">SUN SHINE UNIVERSITY</h4>
+                <div class="text-muted small">Office of Academic Records & Evaluation</div>
+            </div>
+        </div>
+        <div class="text-end">
+            <div class="badge bg-secondary">UNOFFICIAL TRANSCRIPT</div>
+            <div class="small text-muted mt-1">Generated: @DateTime.UtcNow.ToString("dd MMM yyyy")</div>
+        </div>
+    </div>
+
+    <!-- STUDENT SUMMARY -->
+    <div class="row g-2 small bg-light p-3 rounded mb-4 border">
+        <div class="col-6"><strong>Student Name:</strong> @student?.FullName</div>
+        <div class="col-6"><strong>Student Roll No:</strong> @student?.StudentNumber</div>
+        <div class="col-6"><strong>Academic Degree:</strong> @student?.Programme?.Name</div>
+        <div class="col-6"><strong>Department:</strong> @student?.Department?.Name</div>
+        <div class="col-6"><strong>Cumulative GPA:</strong> <span class="fw-bold text-primary">@student?.CGPA.ToString("0.00")</span> / 4.00</div>
+        <div class="col-6"><strong>Total Earned Credits:</strong> @student?.EarnedCredits cr</div>
+    </div>
+
+    <!-- SEMESTER-WISE GRADES TABLE -->
+    <table class="table table-bordered align-middle small mb-4">
+        <thead class="table-light">
+            <tr>
+                <th>Semester</th>
+                <th>Course Code</th>
+                <th>Course Title</th>
+                <th>Credits</th>
+                <th>Marks</th>
+                <th>Grade</th>
+                <th>Grade Points</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Any())
+            {
+                <tr>
+                    <td colspan="7" class="text-center py-4 text-muted">No completed course records recorded yet.</td>
+                </tr>
+            }
+            else
+            {
+                @foreach (var rec in Model)
+                {
+                    <tr>
+                        <td>Semester @rec.SemesterNumber</td>
+                        <td class="fw-bold text-primary">@rec.Course?.Code</td>
+                        <td>@rec.Course?.Title</td>
+                        <td class="text-center">@rec.CreditsEarned</td>
+                        <td>@rec.Marks.ToString("0.0")%</td>
+                        <td class="text-center fw-bold">@rec.LetterGrade</td>
+                        <td class="text-center">@rec.GradePoints.ToString("0.0")</td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+
+    <div class="text-center text-muted border-top pt-3" style="font-size: 0.75rem;">
+        This transcript is generated directly from the Sun Shine University student information system.
+    </div>
+</div>

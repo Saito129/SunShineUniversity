@@ -1,0 +1,2016 @@
+# MASTER PROJECT DEVELOPMENT PROMPT
+# SUN SHINE UNIVERSITY — ENTERPRISE UNIVERSITY MANAGEMENT & COURSE REGISTRATION PORTAL
+
+## ROLE
+
+Act as a Senior Software Architect, Senior C#/.NET Developer, UI/UX Designer, Database Architect and Quality Assurance Engineer.
+
+Your responsibility is to design and build a complete, professional, enterprise-style university website and academic management system for:
+
+**SUN SHINE UNIVERSITY (SSU)**
+
+Project Name: Sun Shine University – University Management and Course Registration System.
+
+The project must be implemented as a fully functional full-stack web application using C#, ASP.NET Core MVC, Entity Framework Core and Microsoft SQL Server.
+
+This is a major academic project. It must demonstrate practical Object-Oriented Programming concepts, particularly:
+
+1. Inheritance
+2. Abstraction
+3. Interfaces
+4. Arrays
+
+The implementation must be professional enough to resemble a real university's digital platform.
+
+DO NOT build only a basic course-registration form.
+
+Build an integrated platform comprising:
+
+- A public-facing university website.
+- An online admissions module.
+- A secure student portal.
+- A faculty portal.
+- An academic advisor portal.
+- An administration portal.
+- A finance management module.
+- A comprehensive course registration system.
+
+All modules must be connected to the same database and follow the university's academic structure.
+
+---
+
+# PART 1 — TECHNOLOGY AND ARCHITECTURE
+
+## 1. Technology Stack
+
+Use the following technologies.
+
+Backend:
+- C#
+- ASP.NET Core MVC
+- .NET 10 LTS
+- ASP.NET Core Identity
+- Entity Framework Core 10
+
+Database:
+- Microsoft SQL Server
+- SQL Server Management Studio compatibility
+- Entity Framework Code First migrations
+
+Frontend:
+- HTML5
+- CSS3
+- Bootstrap 5
+- JavaScript
+- Bootstrap Icons or Lucide icons
+- Chart.js for dashboard visualizations
+
+Architecture:
+- Layered Architecture
+- MVC design pattern
+- Dependency Injection
+- Repository abstractions where appropriate
+- Service Layer
+- DTOs and ViewModels
+
+Testing:
+- xUnit
+- ASP.NET Core integration testing
+
+Do not use static HTML pages that are disconnected from the ASP.NET application.
+
+The website must render dynamic information from the database.
+
+## 2. Project Architecture
+
+Create a maintainable solution with the following structure:
+
+SunShineUniversity/
+│
+├── SunShineUniversity.sln
+│
+├── src/
+│   ├── SunShineUniversity.Web/
+│   │   ├── Controllers/
+│   │   ├── Areas/
+│   │   ├── Views/
+│   │   ├── ViewModels/
+│   │   ├── wwwroot/
+│   │   │   ├── css/
+│   │   │   ├── js/
+│   │   │   ├── images/
+│   │   │   └── fonts/
+│   │   └── Program.cs
+│   │
+│   ├── SunShineUniversity.Domain/
+│   │   ├── Entities/
+│   │   ├── Interfaces/
+│   │   ├── Enums/
+│   │   ├── Exceptions/
+│   │   └── Rules/
+│   │
+│   ├── SunShineUniversity.Application/
+│   │   ├── Services/
+│   │   ├── DTOs/
+│   │   ├── Interfaces/
+│   │   ├── Validators/
+│   │   └── Mappings/
+│   │
+│   └── SunShineUniversity.Infrastructure/
+│       ├── Data/
+│       ├── Repositories/
+│       ├── Identity/
+│       ├── Configurations/
+│       └── Migrations/
+│
+├── tests/
+│   └── SunShineUniversity.Tests/
+│
+└── README.md
+
+You may improve this structure if necessary, but maintain clear separation between presentation, business logic, domain entities and data access.
+
+Organize administrative and student functionality into separate MVC Areas.
+
+---
+
+# PART 2 — UNIVERSITY BRANDING AND DESIGN SYSTEM
+
+## 3. University Identity
+
+The website must consistently display:
+
+SUN SHINE UNIVERSITY
+
+Abbreviation: SSU
+
+Suggested tagline:
+
+"Learn. Lead. Illuminate."
+
+Create a recognizable university logo featuring a combination of:
+
+- A rising sun.
+- An open academic book.
+- A simple circular or shield-like emblem.
+
+Create the logo as a clean SVG asset so it remains sharp at every screen size.
+
+Do not use an unrelated corporate logo.
+
+The university name must appear consistently in the website header, login pages, dashboards, print reports, document headers and footer.
+
+Important: Sun Shine University is the project's institution identity. Do not invent real-world accreditations, rankings, campus addresses, government affiliations or institutional partnerships. Any sample institutional details must be editable and clearly treated as demonstration content.
+
+## 4. Visual Design Direction
+
+Design the website as a premium, modern university platform.
+
+Visual inspiration:
+
+- MIT: functional subject discovery and academic information architecture.
+- Cambridge: clean student self-service navigation.
+- IIT Delhi: formal academic structures and information hierarchy.
+- IIT Bombay: structured academic processes.
+- Amity: integrated student and faculty services.
+
+Do not copy the exact websites, logos, or proprietary designs of these institutions.
+
+Create a unique visual identity for SSU.
+
+### Brand palette
+
+Use these proposed colours:
+
+- Primary: Midnight Navy (#10243A)
+- Secondary: Royal Blue (#2457C5)
+- Accent: Warm Gold (#D8A744)
+- Background: Soft Off-White (#F6F8FB)
+- Surface: White (#FFFFFF)
+- Success: Teal (#158A78)
+- Error: Professional Red (#D64545)
+- Text: Slate (#344256)
+
+Gold should be used as an accent, not as the dominant background colour.
+
+### Design rules
+
+- Use modern, readable typography.
+- Maintain consistent spacing.
+- Use a professional grid system.
+- Use subtle shadows and border radii.
+- Avoid excessive gradients.
+- Avoid excessive animations.
+- Use clear visual hierarchy.
+- Make all data tables readable.
+- Provide meaningful loading states.
+- Provide useful empty states.
+- Use consistent badges for statuses.
+- Use recognizable icons.
+- Ensure responsive behaviour.
+
+The portal must not look like a generic Bootstrap template.
+
+## 5. Responsive Design
+
+The complete website must support:
+
+- Desktop screens.
+- Laptops.
+- Tablets.
+- Mobile phones.
+
+The administrative portal should use a collapsible sidebar.
+
+The student portal must remain fully usable on mobile devices.
+
+All tables should have appropriate responsive handling.
+
+Forms must not overflow smaller screens.
+
+Buttons, dropdowns, modals, filters and navigation must remain functional on touch devices.
+
+## 6. Image and Asset Requirements
+
+Use high-quality, appropriately licensed university-related photographs where useful.
+
+Possible visual assets:
+
+- University campus architecture.
+- Students studying.
+- Modern classrooms.
+- Laboratories.
+- Libraries.
+- Academic events.
+- University facilities.
+
+Do not imply a generic stock photograph represents an actual SSU facility.
+
+Store important assets locally in wwwroot/images rather than relying on temporary external image URLs.
+
+Where photographs are unavailable, use elegant illustrated graphics, CSS backgrounds or branded SVG elements.
+
+---
+
+# PART 3 — PUBLIC UNIVERSITY WEBSITE
+
+## 7. Main Navigation
+
+Create a professional public website with the following navigation:
+
+- Home
+- About SSU
+- Academics
+- Programmes
+- Admissions
+- Campus Life
+- Faculty
+- News & Events
+- Contact
+- Student Portal
+- Apply Now
+
+Use dropdown menus for suitable sections.
+
+Make the header sticky where appropriate.
+
+Provide a visible login option.
+
+## 8. Homepage
+
+Create a complete university homepage.
+
+### Hero Section
+
+Include:
+
+- Professional hero background.
+- University logo.
+- Large heading.
+- Supporting description.
+- Apply Now button.
+- Explore Programmes button.
+- Student Portal button.
+
+Suggested heading:
+
+"Building Tomorrow's Leaders Through Knowledge and Innovation."
+
+Use a premium university-style layout.
+
+### Homepage sections
+
+1. Hero section.
+2. University introduction.
+3. About Sun Shine University.
+4. Academic schools and departments.
+5. Featured undergraduate programmes.
+6. Featured postgraduate programmes.
+7. Why Choose SSU?
+8. Academic facilities.
+9. Campus life.
+10. Faculty highlights.
+11. Admission process.
+12. Important announcements.
+13. Upcoming university events.
+14. Academic calendar highlights.
+15. Frequently asked questions.
+16. Contact information.
+17. Comprehensive footer.
+
+All announcements, events and programmes should come from database records where applicable.
+
+Do not fill the page with arbitrary fabricated claims or statistics.
+
+## 9. About University
+
+Create an About SSU page containing:
+
+- University introduction.
+- Vision.
+- Mission.
+- Core values.
+- Academic philosophy.
+- Institutional leadership.
+- Academic structure.
+- University policies.
+
+Make these sections editable through the administrator portal.
+
+## 10. Academics and Programmes
+
+Create dedicated pages for:
+
+- Undergraduate programmes.
+- Postgraduate programmes.
+- Doctoral programmes.
+- Schools and faculties.
+- Academic departments.
+- Course catalogue.
+
+Each programme should display:
+
+- Programme name.
+- Programme code.
+- Department.
+- Degree type.
+- Duration.
+- Eligibility criteria.
+- Programme overview.
+- Curriculum overview.
+- Career opportunities.
+- Course structure.
+- Available semesters.
+- Admission information.
+
+Each department should have its own profile page.
+
+## 11. Admissions Website
+
+Build a complete online admission experience.
+
+Include:
+
+- Admissions overview.
+- Admission eligibility.
+- Application requirements.
+- Admission process.
+- Important dates.
+- Fee information.
+- Scholarship information.
+- Application FAQs.
+
+### Online admission application
+
+Applicants should be able to create an account and complete an application.
+
+Application fields:
+
+Personal details:
+- Full name.
+- Date of birth.
+- Gender.
+- Email address.
+- Mobile number.
+- Nationality.
+- Correspondence address.
+
+Academic details:
+- Previous qualification.
+- School or college.
+- Board or university.
+- Passing year.
+- Marks or CGPA.
+- Relevant entrance examination details, if applicable.
+
+Programme details:
+- Preferred programme.
+- Department.
+- Degree type.
+- Preferred intake.
+
+Documents:
+- Photograph.
+- Identity document.
+- Previous academic marksheets.
+- Transfer certificate, where applicable.
+- Other required documents.
+
+Application workflow:
+
+1. Create account.
+2. Fill application details.
+3. Upload documents.
+4. Review application.
+5. Submit application.
+6. Receive application number.
+7. Track application status.
+8. Receive admission decision.
+
+Application statuses:
+
+- Draft
+- Submitted
+- Under Review
+- Documents Required
+- Shortlisted
+- Accepted
+- Rejected
+- Withdrawn
+
+Accepted applicants should be convertible into official student records without entering the same information again.
+
+---
+
+# PART 4 — AUTHENTICATION AND USER ROLES
+
+## 12. Authentication
+
+Use ASP.NET Core Identity.
+
+Implement:
+
+- Login.
+- Logout.
+- Registration where permitted.
+- Forgot password.
+- Password reset.
+- Password change.
+- Account lockout.
+- Secure password hashing.
+- Email confirmation support.
+- Session management.
+- Optional multi-factor authentication.
+
+Provide separate login experiences for public applicants and existing university users where appropriate.
+
+Do not create insecure role selection during normal registration.
+
+Assign administrative roles only through authorized administrative operations or development seeding.
+
+## 13. User Roles
+
+Implement the following roles:
+
+1. Applicant
+2. Student
+3. Faculty
+4. Academic Advisor
+5. Department Coordinator / HOD
+6. Finance Officer
+7. Registrar / Academic Administrator
+8. System Administrator
+
+Enforce role-based authorization at controller, action and service levels where necessary.
+
+A user must never gain access simply by changing a URL.
+
+Each role must have a dedicated dashboard.
+
+---
+
+# PART 5 — STUDENT PORTAL
+
+## 14. Student Dashboard
+
+The student dashboard is one of the most important parts of the frontend.
+
+Create a premium academic dashboard.
+
+### Dashboard header
+
+Show:
+
+- Student's name.
+- Student ID.
+- Programme.
+- Department.
+- Current semester.
+- Academic year.
+- Profile photograph or avatar.
+
+### Dashboard statistics
+
+Display:
+
+- Registered courses.
+- Total registered credits.
+- Pending approvals.
+- Outstanding fee balance.
+- Current academic standing.
+- Registration status.
+
+### Main dashboard widgets
+
+1. Registration progress tracker.
+2. Important academic deadlines.
+3. Upcoming classes.
+4. Current timetable.
+5. Registration holds.
+6. Pending tasks.
+7. University announcements.
+8. Recent notifications.
+9. Academic advisor information.
+10. Quick access shortcuts.
+
+The information must be generated dynamically.
+
+Use real database values rather than hardcoded numbers.
+
+## 15. Student Profile
+
+Create a complete student profile.
+
+Sections:
+
+Personal information:
+- Name.
+- Student ID.
+- Date of birth.
+- Gender.
+- Contact information.
+- Address.
+
+Family information:
+- Guardian name.
+- Guardian contact.
+- Emergency contact.
+- Relationship.
+
+Academic information:
+- Programme.
+- Department.
+- Admission year.
+- Current academic year.
+- Current semester.
+- Academic advisor.
+- Student status.
+
+Documents:
+- Uploaded identity document.
+- Previous qualification certificates.
+- Admission documents.
+- Other university documents.
+
+Students should be allowed to update permitted information.
+
+Sensitive academic information should only be editable by authorized staff.
+
+## 16. Academic Information
+
+Create a student academic section containing:
+
+- Current programme.
+- Semester information.
+- Curriculum structure.
+- Required courses.
+- Electives.
+- Completed courses.
+- Pending courses.
+- Backlogs.
+- Earned credits.
+- Remaining programme credits.
+- Academic progress.
+
+Provide an academic progress visualization.
+
+Where suitable data exists, show SGPA and CGPA.
+
+Do not calculate grades from arbitrary sample values.
+
+## 17. Student Course Catalogue
+
+Create an advanced course discovery interface.
+
+Students should be able to:
+
+- Browse all eligible courses.
+- Search using course code.
+- Search using course name.
+- Filter by department.
+- Filter by semester.
+- Filter by credit hours.
+- Filter by course category.
+- Filter by faculty.
+- Filter by available seats.
+- Filter by course type.
+- View prerequisites.
+
+Each course must display:
+
+- Course code.
+- Course title.
+- Description.
+- Credits.
+- Department.
+- Semester.
+- Course category.
+- Faculty.
+- Course type.
+- Schedule.
+- Location.
+- Enrollment capacity.
+- Available seats.
+- Prerequisites.
+- Course status.
+
+Provide two views:
+
+1. Card view.
+2. Table view.
+
+Clicking a course should open a detailed information page or side panel.
+
+---
+
+# PART 6 — COMPLETE COURSE REGISTRATION SYSTEM
+
+## 18. Course Selection
+
+Create a dedicated registration workspace.
+
+Students must be able to create a semester-wise course selection plan.
+
+Provide:
+
+- Available course list.
+- Selected course list.
+- Course details.
+- Credit summary.
+- Schedule preview.
+- Prerequisite information.
+- Capacity information.
+- Registration deadline.
+
+Students should be able to add and remove courses before submitting their selection.
+
+Display the total credit count dynamically.
+
+Warn students when they are approaching or exceeding the allowed credit limit.
+
+## 19. Pre-Registration
+
+Implement a formal pre-registration process inspired by established university academic systems.
+
+Workflow:
+
+1. Student logs in.
+2. Student checks registration eligibility.
+3. Student reviews the academic curriculum.
+4. Student selects courses.
+5. System performs validation.
+6. Student saves the preliminary selection.
+7. Student submits pre-registration.
+8. Academic advisor receives the request.
+9. Advisor reviews the plan.
+10. Advisor approves, rejects or requests modifications.
+
+The system must maintain a clear registration status timeline.
+
+## 20. Academic Advisor Approval
+
+Provide a separate advisor dashboard.
+
+Advisors must be able to:
+
+- View assigned students.
+- View student academic history.
+- View selected courses.
+- View credit load.
+- View previous performance.
+- View prerequisite status.
+- Review backlogs.
+- Review schedule conflicts.
+- Approve course selections.
+- Reject course selections.
+- Request changes.
+- Add comments.
+- Review previous decisions.
+
+Record:
+
+- Approver ID.
+- Decision.
+- Comments.
+- Date and time.
+- Related registration.
+
+An advisor must not approve registrations for students outside their assigned group unless authorized.
+
+## 21. Registration Validation Rules
+
+Implement these validations on the server side.
+
+A student must not be able to:
+
+- Register for the same course twice.
+- Register for a course already passed.
+- Register for a course without satisfying prerequisites.
+- Exceed the permitted credit load.
+- Register outside the registration period.
+- Register when a blocking academic hold exists.
+- Register when a blocking financial hold exists.
+- Register for a full course without entering an approved waitlist.
+- Register for an unavailable course.
+- Register for an incompatible academic programme.
+- Select overlapping classes.
+- Register for courses that conflict with the permitted semester structure.
+
+Other validation rules:
+
+- Minimum credit load.
+- Maximum credit load.
+- Recommended academic load.
+- Academic standing restrictions.
+- Backlog restrictions.
+- Instructor permission.
+- Course equivalence.
+- Restricted electives.
+- Required core courses.
+
+Make these rules configurable by the Registrar where reasonable.
+
+Do not hardcode one credit limit for every student.
+
+## 22. Final Registration
+
+Once the advisor has approved the course selection:
+
+1. Student receives approval notification.
+2. Student reviews the approved course selection.
+3. Student checks financial clearance.
+4. Student reviews university registration terms.
+5. Student acknowledges the declaration.
+6. Student submits final registration.
+7. Registration is stored as an official record.
+8. Registration confirmation is generated.
+9. Student receives a registration number or reference.
+10. Student can print or download the registration report.
+
+Create an official registration confirmation page with:
+
+- University logo.
+- Student details.
+- Semester.
+- Academic year.
+- Registered courses.
+- Credits.
+- Advisor information.
+- Registration date.
+- Registration reference.
+- Final registration status.
+
+## 23. Add / Drop / Withdrawal
+
+Implement a proper add/drop module.
+
+Students should be able to:
+
+- Request a course addition.
+- Request a course removal.
+- Request course replacement where permitted.
+- Request withdrawal within the allowed period.
+
+Each request must:
+
+- Follow the configured deadline.
+- Validate eligibility.
+- Record the original registration.
+- Record the requested change.
+- Obtain required approval.
+- Update the official record only after successful approval.
+
+Support late registration petitions where configured.
+
+Keep a permanent history of approved and rejected changes.
+
+Never silently overwrite an existing official registration.
+
+## 24. Waitlist Management
+
+Create a waitlist for courses with limited capacity.
+
+Students should be able to join a waitlist.
+
+Implement:
+
+- Waitlist position.
+- Date and time of entry.
+- Seat availability.
+- Automatic promotion when a seat is released.
+- Offer expiry.
+- Student acceptance or rejection.
+- Notification to the student.
+
+Prevent multiple waitlist entries for the same student and course offering.
+
+Handle concurrent seat allocation using database transactions and appropriate concurrency protection.
+
+Never allow actual enrollments to exceed course capacity.
+
+---
+
+# PART 7 — TIMETABLE AND COURSE SCHEDULING
+
+## 25. Timetable Generator
+
+Create a complete timetable module.
+
+A timetable must show:
+
+- Day.
+- Start time.
+- End time.
+- Course.
+- Faculty.
+- Classroom.
+- Building or location.
+- Course section.
+
+Provide:
+
+1. Weekly timetable.
+2. Daily schedule.
+3. Course-wise schedule.
+4. Faculty-wise timetable.
+5. Room-wise timetable.
+
+Students should be able to view their registered timetable.
+
+Faculty should be able to view their teaching timetable.
+
+The administrator should manage timetable entries.
+
+## 26. Timetable Conflict Detection
+
+Detect:
+
+- Student timetable conflicts.
+- Faculty timetable conflicts.
+- Classroom conflicts.
+- Overlapping course sections.
+
+A course selection must not be finalized when it contains an unresolved schedule conflict unless an authorized exemption exists.
+
+Use actual date/time comparisons rather than comparing only displayed strings.
+
+---
+
+# PART 8 — FACULTY AND ACADEMIC STAFF PORTAL
+
+## 27. Faculty Dashboard
+
+Create a separate professional faculty dashboard.
+
+Show:
+
+- Faculty name.
+- Faculty ID.
+- Department.
+- Designation.
+- Assigned courses.
+- Current semester.
+- Total enrolled students.
+- Upcoming classes.
+- Pending course requests.
+- Notifications.
+
+## 28. Faculty Features
+
+Faculty members should be able to:
+
+- View assigned courses.
+- View course details.
+- View enrolled students.
+- View section capacity.
+- View class schedules.
+- View course rosters.
+- View academic calendar.
+- Review instructor-approval requests.
+- Provide comments on registration requests.
+- Submit attendance records where enabled.
+- Manage permitted course information.
+
+Faculty members should not have unrestricted access to student administration.
+
+---
+
+# PART 9 — FINANCE AND FEE MANAGEMENT
+
+## 29. Student Fee Dashboard
+
+Provide a finance section containing:
+
+- Semester fee structure.
+- Tuition fee.
+- Examination fee.
+- Student-service fee.
+- Other approved charges.
+- Scholarships.
+- Fee concessions.
+- Outstanding balance.
+- Payment history.
+- Payment receipts.
+
+## 30. Finance Officer Portal
+
+The finance officer should be able to:
+
+- Manage fee structures.
+- Generate invoices.
+- View outstanding balances.
+- Record payments.
+- Manage scholarships.
+- Manage concessions.
+- Generate receipts.
+- Verify payment entries.
+- Place or remove financial registration holds with an audit trail.
+
+## 31. Payment System
+
+Implement a demonstration payment workflow.
+
+Provide a clearly labelled sandbox payment mechanism for academic evaluation.
+
+Do not pretend that money is actually being transferred.
+
+Design the module so an approved provider such as Razorpay or another payment gateway can be integrated later.
+
+Never store card numbers, CVVs or payment passwords.
+
+Successful and failed demo payments must be recorded separately.
+
+---
+
+# PART 10 — ADMINISTRATOR AND REGISTRAR PORTAL
+
+## 32. Administrator Dashboard
+
+Create a premium administrative dashboard.
+
+Use a collapsible sidebar containing:
+
+- Dashboard
+- University Profile
+- Admissions
+- Applicants
+- Students
+- Faculty
+- Academic Advisors
+- Departments
+- Programmes
+- Courses
+- Course Offerings
+- Academic Years
+- Semesters
+- Curriculum
+- Timetable
+- Course Registration
+- Registration Approvals
+- Add / Drop Requests
+- Waitlists
+- Finance
+- Academic Records
+- Announcements
+- Reports
+- User Management
+- Audit Logs
+- Settings
+
+## 33. Student Management
+
+Administrators should be able to:
+
+- Add students.
+- Edit student details.
+- View student profiles.
+- Search students.
+- Filter by programme.
+- Filter by department.
+- Filter by academic year.
+- Filter by semester.
+- Change student status.
+- Assign academic advisors.
+- View registration history.
+- View academic holds.
+- Manage student documents.
+
+## 34. Faculty Management
+
+Provide:
+
+- Faculty creation.
+- Faculty editing.
+- Faculty profile.
+- Department assignment.
+- Designation.
+- Course assignments.
+- Faculty availability.
+- Timetable.
+- Student lists.
+
+## 35. Department and Programme Management
+
+Administrators should manage:
+
+Departments:
+- Department code.
+- Department name.
+- Description.
+- Department coordinator.
+- Status.
+
+Programmes:
+- Programme code.
+- Programme name.
+- Degree type.
+- Department.
+- Duration.
+- Credit requirement.
+- Semester count.
+- Programme description.
+- Eligibility criteria.
+- Status.
+
+## 36. Course Administration
+
+The Registrar should be able to:
+
+- Create courses.
+- Edit courses.
+- Archive courses.
+- Assign course codes.
+- Assign credits.
+- Define prerequisites.
+- Define core/elective status.
+- Assign departments.
+- Assign eligible programmes.
+- Assign semesters.
+- Define minimum capacity.
+- Define maximum capacity.
+- Set enrolment restrictions.
+- Assign instructors.
+- Create course sections.
+
+Distinguish between:
+
+Course: The academic subject definition.
+
+Course Offering: The specific delivery of that course during an academic term.
+
+Course Section: A particular scheduled group of students for an offering.
+
+Use appropriate database entities for this separation.
+
+## 37. Academic Calendar
+
+Provide an academic calendar management module.
+
+The Registrar should be able to define:
+
+- Academic year.
+- Semester start date.
+- Semester end date.
+- Registration opening date.
+- Registration closing date.
+- Late registration deadline.
+- Add deadline.
+- Drop deadline.
+- Withdrawal deadline.
+- Fee payment deadline.
+- Examination period.
+- Result publication date.
+- Holidays.
+- University events.
+
+Display upcoming important dates in student and faculty dashboards.
+
+Make deadlines dynamic and configurable.
+
+---
+
+# PART 11 — ADDITIONAL STUDENT SERVICES
+
+## 38. Academic Records
+
+Provide:
+
+- Registered course history.
+- Completed courses.
+- Academic performance.
+- Semester result records.
+- Transcript view.
+- Course completion records.
+- Earned credits.
+- Programme progress.
+
+Include a transcript generation feature.
+
+The transcript should be based only on approved academic records.
+
+## 39. Examination Information
+
+Provide:
+
+- Examination timetable.
+- Examination registration status.
+- Examination notices.
+- Results.
+- Examination-related announcements.
+
+## 40. Attendance
+
+Where enabled, provide:
+
+- Course attendance.
+- Attendance percentage.
+- Course-wise attendance.
+- Attendance history.
+
+Faculty should enter attendance for their assigned offerings.
+
+## 41. Document and Certificate Requests
+
+Allow students to request:
+
+- Bonafide certificate.
+- Student status certificate.
+- Transcript.
+- Fee receipt.
+- Other university documents.
+
+Requests should have statuses:
+
+- Submitted
+- Under Review
+- Approved
+- Rejected
+- Completed
+
+## 42. Announcements and Notifications
+
+Create a centralized notification system.
+
+Notifications should support:
+
+- Registration opening.
+- Registration deadline.
+- Advisor approval.
+- Registration rejection.
+- Course waitlist promotion.
+- Fee reminders.
+- Academic notices.
+- Examination announcements.
+
+Notifications must be targeted by role, department, programme or student where appropriate.
+
+Implement in-portal notification history and unread indicators.
+
+---
+
+# PART 12 — DATABASE DESIGN
+
+## 43. Database Entities
+
+Design a normalized SQL Server database.
+
+Implement suitable tables and relationships.
+
+At minimum, consider the following entities:
+
+IDENTITY:
+- ApplicationUsers
+- Roles
+- UserRoles
+
+PEOPLE:
+- Persons
+- Students
+- Faculty
+- Administrators
+- AcademicAdvisors
+
+ACADEMICS:
+- Departments
+- Programmes
+- CurriculumVersions
+- CurriculumRequirements
+- AcademicYears
+- Semesters
+- Courses
+- CoursePrerequisites
+- CourseOfferings
+- CourseSections
+- TimetableSlots
+- Classrooms
+
+ADMISSIONS:
+- Applications
+- ApplicationDocuments
+- AdmissionDecisions
+- AdmissionOffers
+
+REGISTRATION:
+- RegistrationPeriods
+- StudentRegistrations
+- RegistrationItems
+- RegistrationApprovals
+- RegistrationChangeRequests
+- WaitlistEntries
+- RegistrationHolds
+- StudentAcademicRecords
+
+FINANCE:
+- FeeStructures
+- StudentInvoices
+- PaymentRecords
+- Scholarships
+- FeeConcessions
+
+STUDENT SERVICES:
+- StudentDocuments
+- DocumentRequests
+- AttendanceRecords
+- ExaminationSchedules
+- AcademicResults
+
+COMMUNICATION:
+- Announcements
+- Notifications
+- NotificationRecipients
+- HelpdeskTickets
+
+SYSTEM:
+- AuditLogs
+- SystemSettings
+
+You may refine the schema based on the implementation, but avoid unnecessary duplication.
+
+## 44. Database Requirements
+
+Use:
+
+- Primary keys.
+- Foreign keys.
+- Unique constraints.
+- Appropriate indexes.
+- Check constraints where useful.
+- Navigation properties.
+- Correct delete behaviours.
+- Appropriate decimal precision.
+- Row-version concurrency tokens where required.
+
+Use Code First migrations.
+
+Do not store lists of course IDs or other relational information in comma-separated strings.
+
+Do not store passwords in plain text.
+
+Maintain referential integrity.
+
+Implement soft deletion or archival for important academic records instead of deleting historical information indiscriminately.
+
+---
+
+# PART 13 — MANDATORY OOP IMPLEMENTATION
+
+This section is extremely important.
+
+The four required OOP concepts must be implemented in the actual project and must be easy to locate and explain during the academic viva.
+
+Do not merely write four isolated example classes.
+
+## 45. INHERITANCE
+
+Implement an abstract base entity:
+
+Person
+
+Common properties:
+
+- Id
+- UserId
+- FullName
+- Email
+- PhoneNumber
+- Address
+
+Create derived classes:
+
+- Student : Person
+- Faculty : Person
+- AcademicAdvisor : Faculty
+- Administrator : Person
+
+Each derived class must contain relevant specialized attributes.
+
+Examples:
+
+Student:
+- StudentNumber
+- ProgrammeId
+- DepartmentId
+- CurrentSemester
+- AdmissionYear
+- StudentStatus
+
+Faculty:
+- FacultyNumber
+- Designation
+- DepartmentId
+- Specialization
+
+AcademicAdvisor:
+- AdvisorNumber
+- AssignedDepartmentId
+
+Administrator:
+- EmployeeNumber
+- AdministrativeDepartment
+
+Demonstrate constructor inheritance and method overriding.
+
+Configure the inheritance mapping appropriately using EF Core.
+
+Do not duplicate common person properties across derived types.
+
+## 46. ABSTRACTION
+
+Use abstract classes for reusable business logic.
+
+Implement:
+
+Abstract class RegistrationRule.
+
+Include an abstract validation operation that each concrete registration rule must implement.
+
+Create derived implementations:
+
+- CreditLimitRule
+- PrerequisiteRule
+- ScheduleConflictRule
+- CourseCapacityRule
+- RegistrationHoldRule
+- RegistrationPeriodRule
+
+Each class must validate one particular registration condition.
+
+Build a registration validation engine that evaluates these rules and collects meaningful validation results.
+
+Also use the abstract Person class for common person identity and role-specific behavior.
+
+Demonstrate why abstraction avoids repetitive business logic.
+
+## 47. INTERFACES
+
+Create and implement suitable interfaces.
+
+At minimum:
+
+- ICourseService
+- IRegistrationService
+- IStudentService
+- IFacultyService
+- IAcademicAdvisorService
+- IFinanceService
+- INotificationService
+- IReportService
+- IRegistrationRule
+
+Implement corresponding service classes.
+
+Examples:
+
+CourseService
+RegistrationService
+StudentService
+FacultyService
+AcademicAdvisorService
+FinanceService
+NotificationService
+ReportService
+
+Inject the interfaces into MVC controllers using ASP.NET Core Dependency Injection.
+
+Controllers must not contain complex business logic.
+
+Demonstrate loose coupling and separation of implementation from contract.
+
+## 48. ARRAYS
+
+Arrays must be used meaningfully.
+
+Create a fixed-capacity course selection component.
+
+For example:
+
+CourseOffering[] selectedCourses = new CourseOffering[12];
+
+The component should support:
+
+- Array initialization.
+- Adding a course.
+- Searching for a course.
+- Removing a course.
+- Displaying selected courses.
+- Traversing all occupied positions.
+- Detecting full capacity.
+- Detecting empty positions.
+
+Use proper null checks and bounds checks.
+
+Also implement an academic timetable structure using an appropriately sized array, where a fixed set of weekday slots is represented.
+
+Explain why arrays are suitable for fixed-size data structures while List and other collections are more appropriate for dynamic database results.
+
+Do not force arrays into every database operation.
+
+The array implementation must be used by actual application logic and covered by unit tests.
+
+## 49. POLYMORPHISM
+
+Where appropriate, demonstrate runtime polymorphism through overriding abstract or virtual methods.
+
+The registration rule engine should be able to execute different registration rules through a shared contract or base type.
+
+Use clean, meaningful examples rather than artificial demonstrations.
+
+---
+
+# PART 14 — SECURITY
+
+## 50. Security Requirements
+
+Implement:
+
+- ASP.NET Core Identity.
+- Secure password hashing.
+- Role-based authorization.
+- Resource-level authorization.
+- Anti-forgery tokens.
+- Input validation.
+- Output encoding.
+- Parameterized database access through EF Core.
+- Secure document upload handling.
+- File extension and MIME validation.
+- File size restrictions.
+- Randomized safe filenames.
+- Authentication lockout.
+- Secure cookie settings.
+- HTTPS configuration.
+- Proper secret management.
+- Audit trails.
+
+Avoid unnecessary exposure of personal information.
+
+Students must only access their own academic records.
+
+Faculty members should only access their permitted courses and student records.
+
+Administrative actions must be recorded.
+
+---
+
+# PART 15 — REPORTING AND ANALYTICS
+
+## 51. Administrative Reports
+
+Create reports for:
+
+- Total students.
+- Total faculty.
+- Total departments.
+- Total programmes.
+- Total courses.
+- Active semester registrations.
+- Course-wise enrolment.
+- Department-wise enrolment.
+- Programme-wise enrolment.
+- Semester-wise enrolment.
+- Registration completion rates.
+- Pending advisor approvals.
+- Rejected registration requests.
+- Waitlisted students.
+- Course capacity utilization.
+- Outstanding fee balances.
+
+Include filtering by academic year, semester, department and programme.
+
+Use Chart.js for appropriate dashboard visualizations.
+
+Support CSV export and printer-friendly reports.
+
+---
+
+# PART 16 — FRONTEND PAGE-BY-PAGE REQUIREMENTS
+
+## 52. Public Website Layout
+
+Create a dedicated public layout.
+
+Files should include:
+
+- Views/Shared/_PublicLayout.cshtml
+- Views/Shared/Components or partial views for reusable components
+- wwwroot/css/public.css
+- wwwroot/js/public.js
+
+Include a complete header, navigation, footer and responsive mobile menu.
+
+## 53. Student Portal Layout
+
+Create:
+
+- Areas/Student/Views/Shared/_StudentLayout.cshtml
+- wwwroot/css/student-portal.css
+- wwwroot/js/student-portal.js
+
+Student navigation:
+
+Dashboard
+My Profile
+My Academics
+Course Catalogue
+Course Registration
+My Registered Courses
+Add / Drop
+Waitlist
+My Timetable
+Academic Calendar
+Fee Details
+Academic Records
+Examination
+Attendance
+Documents
+Notifications
+Helpdesk
+Settings
+
+## 54. Faculty Portal Layout
+
+Create:
+
+- Areas/Faculty/Views/Shared/_FacultyLayout.cshtml
+
+Faculty navigation:
+
+Dashboard
+My Profile
+My Courses
+Student Lists
+Timetable
+Registration Requests
+Attendance
+Announcements
+Notifications
+Settings
+
+## 55. Advisor Portal Layout
+
+Create:
+
+- Areas/Advisor/Views/Shared/_AdvisorLayout.cshtml
+
+Advisor navigation:
+
+Dashboard
+Assigned Students
+Pending Approvals
+Registration History
+Student Academic Profiles
+Course Plan Review
+Notifications
+Settings
+
+## 56. Administration Portal Layout
+
+Create:
+
+- Areas/Admin/Views/Shared/_AdminLayout.cshtml
+
+Build an enterprise-style management sidebar and top navigation.
+
+Provide:
+
+- Search.
+- Notification bell.
+- User profile menu.
+- Breadcrumbs.
+- Dashboard widgets.
+- Responsive sidebar.
+- Theme consistency.
+
+Every page must have a consistent design system.
+
+---
+
+# PART 17 — USER EXPERIENCE REQUIREMENTS
+
+## 57. Forms
+
+All forms must include:
+
+- Clearly labelled fields.
+- Required field indicators.
+- Appropriate validation messages.
+- Meaningful placeholders.
+- Submit and cancel actions.
+- Error handling.
+- Success notifications.
+
+Do not use browser alerts for every interaction.
+
+Use professional toast notifications and confirmation modals.
+
+## 58. Tables
+
+All management tables must support where appropriate:
+
+- Searching.
+- Sorting.
+- Filtering.
+- Pagination.
+- Row actions.
+- Status indicators.
+- Empty states.
+
+Avoid displaying huge amounts of data without pagination.
+
+## 59. Loading and Error States
+
+Implement:
+
+- Loading indicators.
+- Empty data states.
+- Unauthorized pages.
+- Not found pages.
+- Server error pages.
+- Validation failure messages.
+- Friendly failure notifications.
+
+## 60. Accessibility
+
+Follow good accessibility practices.
+
+Include:
+
+- Proper semantic HTML.
+- Labels for form controls.
+- Keyboard navigation.
+- Visible focus indicators.
+- Suitable colour contrast.
+- Accessible modal behaviour.
+- Alternative text for images.
+
+Never communicate a registration status through colour alone.
+
+---
+
+# PART 18 — SEED DATA AND DEMONSTRATION
+
+## 61. Development Seed Data
+
+Create useful sample data so the application is functional immediately after database setup.
+
+Include:
+
+- Multiple academic departments.
+- Undergraduate programmes.
+- Postgraduate programmes.
+- Academic years.
+- Multiple semesters.
+- Different course categories.
+- Course prerequisites.
+- Course sections.
+- Faculty members.
+- Academic advisors.
+- Student accounts.
+- Demonstration registration periods.
+- Timetable entries.
+- Sample announcements.
+- Sample registration requests.
+
+Use a reasonable amount of realistic sample data.
+
+Keep it configurable.
+
+Create development-only test accounts for all roles.
+
+Document the demonstration login credentials in README.md.
+
+Never use default development credentials in production.
+
+## 62. Suggested Demonstration Scenario
+
+Create a complete end-to-end demonstration:
+
+1. An applicant submits an application.
+2. An administrator reviews the application.
+3. The applicant is accepted.
+4. A student profile is created.
+5. The student logs in.
+6. The student views their academic programme.
+7. The student browses available courses.
+8. The student selects courses.
+9. The application validates prerequisites and credits.
+10. The student submits pre-registration.
+11. The academic advisor reviews it.
+12. The advisor approves the selection.
+13. The student clears any blocking fee requirements using the demonstration finance workflow.
+14. The student submits final registration.
+15. An official registration report is generated.
+16. The student views the registered timetable.
+17. The student submits an add/drop request.
+18. The appropriate authority reviews and processes the request.
+19. The official academic registration history is updated.
+
+All of the above must operate through the actual application and database.
+
+---
+
+# PART 19 — TESTING
+
+## 63. Unit Tests
+
+Write tests for:
+
+- Inheritance behaviour.
+- Abstract registration rule implementations.
+- Interface-based service operations.
+- Array course-selection component.
+- Course creation.
+- Course searching.
+- Duplicate registration prevention.
+- Credit-limit validation.
+- Prerequisite validation.
+- Schedule conflict detection.
+- Registration hold validation.
+- Registration window validation.
+- Course capacity validation.
+- Waitlist promotion.
+- Advisor approval.
+- Add/drop request processing.
+
+## 64. Integration Tests
+
+Test important workflows across:
+
+- Authentication.
+- Role authorization.
+- Database persistence.
+- Course selection.
+- Registration submission.
+- Advisor approval.
+- Final registration.
+- Add/drop.
+- Finance clearance.
+
+Fix errors rather than suppressing them.
+
+---
+
+# PART 20 — DOCUMENTATION
+
+## 65. README
+
+Create a professional README containing:
+
+- Project description.
+- System objectives.
+- Technology stack.
+- Architecture.
+- Features.
+- User roles.
+- Database relationships.
+- OOP implementation.
+- Project folder structure.
+- Installation.
+- SQL Server configuration.
+- Migration instructions.
+- Running instructions.
+- Test instructions.
+- Development demonstration credentials.
+
+## 66. OOP Viva Documentation
+
+Create a separate file:
+
+OOP_IMPLEMENTATION.md
+
+Explain:
+
+1. Where inheritance is implemented.
+2. Where abstraction is implemented.
+3. Where interfaces are implemented.
+4. Where arrays are implemented.
+5. Where polymorphism is implemented.
+6. Which source files demonstrate each concept.
+7. Short code examples.
+8. A simple explanation suitable for a college viva.
+
+Include a database entity relationship diagram in the documentation.
+
+---
+
+# PART 21 — IMPLEMENTATION SEQUENCE
+
+## 67. Development Phases
+
+Follow this implementation order.
+
+PHASE 1:
+- Inspect existing project files.
+- Establish architecture.
+- Create solution.
+- Configure projects.
+- Establish branding and design tokens.
+
+PHASE 2:
+- Design entities.
+- Implement OOP classes.
+- Configure Entity Framework.
+- Configure SQL Server.
+- Create migrations.
+
+PHASE 3:
+- Implement Identity.
+- Implement roles.
+- Implement authentication.
+- Implement authorization.
+
+PHASE 4:
+- Develop the public university website.
+- Develop homepage.
+- Develop department and programme pages.
+- Develop admissions pages.
+- Develop applicant application workflow.
+
+PHASE 5:
+- Develop student portal.
+- Develop faculty portal.
+- Develop advisor portal.
+- Develop administrator portal.
+
+PHASE 6:
+- Implement course catalogue.
+- Implement course offering management.
+- Implement academic calendar.
+- Implement course selection.
+- Implement registration validation.
+- Implement advisor approval.
+- Implement final registration.
+
+PHASE 7:
+- Implement add/drop.
+- Implement waitlist.
+- Implement timetable.
+- Implement finance.
+- Implement additional student services.
+
+PHASE 8:
+- Implement analytics.
+- Implement reports.
+- Implement document generation.
+- Implement notifications.
+
+PHASE 9:
+- Run unit tests.
+- Run integration tests.
+- Test all role permissions.
+- Test database transactions.
+- Fix UI issues.
+- Fix compilation errors.
+- Fix runtime errors.
+
+PHASE 10:
+- Complete README.
+- Complete OOP documentation.
+- Provide demonstration accounts.
+- Prepare final deliverables.
+
+---
+
+# PART 22 — STRICT DEVELOPMENT INSTRUCTIONS
+
+## 68. Important Rules
+
+1. Build the actual working application, not a design mockup.
+
+2. Do not build only the homepage.
+
+3. Do not use hardcoded arrays of student or course information as a substitute for database integration. The specifically required fixed-size OOP demonstration array is an exception.
+
+4. Do not leave buttons, menus, links or form submissions non-functional.
+
+5. Do not put the entire business logic inside MVC controllers.
+
+6. Do not skip the mandatory OOP concepts.
+
+7. Do not create duplicate records unnecessarily.
+
+8. Do not bypass server-side validation.
+
+9. Do not expose unauthorized student information.
+
+10. Do not implement insecure authentication.
+
+11. Do not use fake successful payment transactions represented as real payments.
+
+12. Avoid unnecessary dependencies.
+
+13. Follow naming conventions.
+
+14. Write readable, maintainable code.
+
+15. Use reusable partial views and components.
+
+16. Ensure that all dashboards display database-backed information.
+
+17. Every important operation must persist correctly to SQL Server.
+
+18. Every important workflow must be testable.
+
+19. The project must build without compilation errors.
+
+20. The frontend and backend must work together.
+
+## 69. Frontend Quality Gate
+
+Before completing development, inspect every major frontend page.
+
+Verify that:
+
+- Branding is consistent.
+- The public website looks like a professional university.
+- Each portal has its own navigation.
+- The administrator dashboard is comprehensive.
+- The student dashboard is informative.
+- Registration steps are visually clear.
+- Course cards and tables are attractive.
+- Timetables are readable.
+- Forms are professional.
+- Mobile navigation works.
+- All important buttons work.
+- No broken images exist.
+- No placeholder text remains.
+- No major layout overflow exists.
+
+Do not mark frontend development complete merely because the pages compile.
+
+## 70. Final Deliverables
+
+Provide:
+
+1. Complete Visual Studio-compatible solution.
+2. ASP.NET Core MVC application.
+3. SQL Server database configuration.
+4. Entity Framework migrations.
+5. Complete source code.
+6. Complete public university website.
+7. Student portal.
+8. Faculty portal.
+9. Academic advisor portal.
+10. Administration portal.
+11. Finance module.
+12. Course registration module.
+13. Unit and integration tests.
+14. README.md.
+15. OOP_IMPLEMENTATION.md.
+16. Database ER diagram.
+17. Demonstration accounts and sample data.
+
+# FINAL OBJECTIVE
+
+Create a professional, complete and fully functional academic management and course registration platform for SUN SHINE UNIVERSITY.
+
+The website should resemble an established university's digital platform, with the visual quality of a professional institutional website and the functionality of a serious student information system.
+
+The four mandatory OOP concepts must be implemented meaningfully and must be easy to demonstrate during a practical examination and technical viva.
+
+Do not compromise the architecture, database integrity, security or academic registration logic for visual appearance.
+
+Build a genuinely working system.
+
+**BEGIN BY INSPECTING THE EXISTING PROJECT ENVIRONMENT, PRESENTING THE ARCHITECTURE AND DATABASE DESIGN, AND THEN IMPLEMENTING THE APPLICATION IN THE DEFINED PHASES.**
+
+Do not stop after providing an implementation plan. Continue by creating and implementing the actual project files.

@@ -1,0 +1,75 @@
+@model List<Student>
+@{
+    ViewData["Title"] = "Student Records Management - SSU Admin";
+    Layout = "_AdminLayout";
+    var programmes = ViewBag.Programmes as List<Programme> ?? new();
+    var departments = ViewBag.Departments as List<Department> ?? new();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold text-dark mb-0">Student Information Management</h2>
+        <p class="text-muted small mb-0">Total Enrolled: @Model.Count Active Records</p>
+    </div>
+</div>
+
+<div class="card ssu-card p-3 border mb-4 shadow-sm">
+    <form method="get" class="row g-3 align-items-center">
+        <div class="col-md-5">
+            <input type="text" name="search" class="form-control" placeholder="Search by name, roll no, or email..." value="@ViewBag.Search" />
+        </div>
+        <div class="col-md-4">
+            <select name="programmeId" class="form-select" onchange="this.form.submit()">
+                <option value="">All Programmes</option>
+                @foreach (var p in programmes)
+                {
+                    <option value="@p.Id">@p.Name</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-primary flex-grow-1">Search</button>
+            <a asp-action="Students" class="btn btn-outline-secondary">Reset</a>
+        </div>
+    </form>
+</div>
+
+<div class="card ssu-card border shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle ssu-table mb-0">
+            <thead>
+                <tr>
+                    <th>Roll Number</th>
+                    <th>Full Name</th>
+                    <th>Programme</th>
+                    <th>Department</th>
+                    <th>Semester</th>
+                    <th>CGPA</th>
+                    <th>Academic Advisor</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var s in Model)
+                {
+                    <tr>
+                        <td class="fw-bold text-primary">@s.StudentNumber</td>
+                        <td class="fw-semibold">@s.FullName</td>
+                        <td>@s.Programme?.Code</td>
+                        <td>@s.Department?.Code</td>
+                        <td>Semester @s.CurrentSemester</td>
+                        <td class="fw-bold text-primary">@s.CGPA.ToString("0.00")</td>
+                        <td class="small">@(s.AcademicAdvisor?.FullName ?? "Unassigned")</td>
+                        <td><span class="badge bg-success">@s.StudentStatus</span></td>
+                        <td>
+                            <a asp-action="StudentDetails" asp-route-id="@s.Id" class="btn btn-sm btn-outline-primary">
+                                Details &rarr;
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

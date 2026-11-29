@@ -1,0 +1,47 @@
+@model List<CourseOffering>
+@{
+    ViewData["Title"] = "Teaching Timetable - SSU Faculty";
+    Layout = "_FacultyLayout";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold text-dark mb-0">Teaching Timetable & Schedule</h2>
+        <p class="text-muted small mb-0">Instructional timetable for Fall 2026</p>
+    </div>
+    <button onclick="window.print()" class="btn btn-outline-dark btn-sm no-print">
+        <i class="bi bi-printer me-1"></i> Print Timetable
+    </button>
+</div>
+
+<div class="card ssu-card border shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle ssu-table mb-0">
+            <thead>
+                <tr>
+                    <th>Day</th>
+                    <th>Lecture Hours</th>
+                    <th>Course Code</th>
+                    <th>Course Title</th>
+                    <th>Section</th>
+                    <th>Classroom & Wing</th>
+                    <th>Enrolled</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var o in Model)
+                {
+                    <tr>
+                        <td class="fw-bold text-primary">@o.ScheduleDays</td>
+                        <td class="fw-semibold">@o.StartTime.ToString(@"hh\:mm") – @o.EndTime.ToString(@"hh\:mm")</td>
+                        <td><span class="badge badge-gold">@o.Course?.Code</span></td>
+                        <td>@o.Course?.Title</td>
+                        <td>@o.SectionCode</td>
+                        <td><i class="bi bi-geo-alt me-1 text-warning"></i>@o.Classroom (@o.Building)</td>
+                        <td><span class="badge bg-success">@o.EnrolledCount / @o.Capacity</span></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

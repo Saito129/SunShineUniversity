@@ -1,0 +1,52 @@
+@model List<AuditLog>
+@{
+    ViewData["Title"] = "System Audit Trail - SSU Admin";
+    Layout = "_AdminLayout";
+}
+
+<div class="mb-4">
+    <h2 class="fw-bold text-dark mb-0">System Security & Audit Trail</h2>
+    <p class="text-muted small mb-0">Permanent log of administrative modifications, course finalizations, and logins</p>
+</div>
+
+<div class="card ssu-card border shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle ssu-table mb-0 small">
+            <thead>
+                <tr>
+                    <th>Timestamp (UTC)</th>
+                    <th>User Email</th>
+                    <th>Action</th>
+                    <th>Entity</th>
+                    <th>Details</th>
+                    <th>Client IP</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="6" class="text-center py-5 text-muted">
+                            <i class="bi bi-shield-check fs-2 text-success"></i>
+                            <div class="mt-2">No critical audit exceptions recorded. Standard operations active.</div>
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var l in Model)
+                    {
+                        <tr>
+                            <td>@l.CreatedAt.ToString("yyyy-MM-dd HH:mm:ss")</td>
+                            <td class="fw-bold">@l.UserEmail</td>
+                            <td><span class="badge bg-secondary">@l.Action</span></td>
+                            <td>@l.EntityName #@l.EntityId</td>
+                            <td>@l.Details</td>
+                            <td><code>@l.IpAddress</code></td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

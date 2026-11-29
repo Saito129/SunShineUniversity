@@ -1,0 +1,198 @@
+@model AdminDashboardMetricsDto
+@{
+    ViewData["Title"] = "University Administration Dashboard";
+    Layout = "_AdminLayout";
+}
+
+<!-- ADMIN HEADER -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold text-dark mb-0">Institutional Governance & Analytics</h2>
+        <p class="text-muted small mb-0">Sun Shine University Central Administration Portal</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Admissions" class="btn btn-ssu-gold btn-sm fw-bold">
+            <i class="bi bi-pencil-square me-1"></i> Review Applications (@Model.TotalApplicants)
+        </a>
+        <a asp-action="Reports" class="btn btn-outline-primary btn-sm">
+            <i class="bi bi-file-earmark-bar-graph me-1"></i> Full Institutional Reports
+        </a>
+    </div>
+</div>
+
+<!-- KPI CARDS ROW -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg-3">
+        <div class="ssu-stat-box ssu-stat-gold">
+            <div class="ssu-stat-label">Total Enrolled Students</div>
+            <div class="ssu-stat-value">@Model.TotalStudents</div>
+            <div class="small text-muted mt-1">Across @Model.TotalProgrammes Degree Programmes</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="ssu-stat-box ssu-stat-teal">
+            <div class="ssu-stat-label">Active Term Registrations</div>
+            <div class="ssu-stat-value">@Model.TotalActiveRegistrations</div>
+            <div class="small text-muted mt-1">Fall 2026 Academic Window</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="ssu-stat-box ssu-stat-red">
+            <div class="ssu-stat-label">Pending Advisor Approvals</div>
+            <div class="ssu-stat-value text-danger">@Model.PendingAdvisorApprovals</div>
+            <div class="small text-muted mt-1">Course Plans Awaiting Review</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="ssu-stat-box">
+            <div class="ssu-stat-label">Tuition Fee Collected</div>
+            <div class="ssu-stat-value fs-4 text-success">₹@Model.TotalFeeCollected.ToString("N0")</div>
+            <div class="small text-muted mt-1">Outstanding: ₹@Model.OutstandingFeeBalance.ToString("N0")</div>
+        </div>
+    </div>
+</div>
+
+<!-- CHARTS ROW (CHART.JS) -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-7">
+        <div class="card ssu-card p-4 border shadow-sm h-100">
+            <h5 class="fw-bold mb-3 text-dark"><i class="bi bi-bar-chart-line me-2 text-primary"></i>Student Enrollment by Academic School</h5>
+            <div style="height: 280px;">
+                <canvas id="deptChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card ssu-card p-4 border shadow-sm h-100">
+            <h5 class="fw-bold mb-3 text-dark"><i class="bi bi-pie-chart me-2 text-warning"></i>Registration Status Breakdown</h5>
+            <div style="height: 280px;">
+                <canvas id="regStatusChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- CAMPUS MASTER PLAN INFRASTRUCTURE STATUS -->
+<div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+    <div class="card-header bg-dark text-white p-3 d-flex justify-content-between align-items-center">
+        <div>
+            <span class="badge bg-warning text-dark me-2">Campus Assets</span>
+            <strong>Concentric Campus Infrastructure & Research Pavilions</strong>
+        </div>
+        <span class="badge bg-secondary">6 Specialized Centers Active</span>
+    </div>
+    <div class="card-body p-3 bg-light">
+        <div class="row g-3 align-items-center">
+            <div class="col-md-5">
+                <img src="/images/campus-range.png" alt="Campus Master Plan" class="img-fluid rounded-3 shadow-sm" style="max-height: 180px; width: 100%; object-fit: cover;" />
+            </div>
+            <div class="col-md-7">
+                <div class="row g-2">
+                    <div class="col-sm-4"><div class="card p-2 border text-center"><img src="/images/dept-engineering.png" class="rounded mb-1" style="height: 60px; object-fit: cover;" /><span class="small fw-bold">Engineering</span></div></div>
+                    <div class="col-sm-4"><div class="card p-2 border text-center"><img src="/images/dept-technology.png" class="rounded mb-1" style="height: 60px; object-fit: cover;" /><span class="small fw-bold">Technology & AI</span></div></div>
+                    <div class="col-sm-4"><div class="card p-2 border text-center"><img src="/images/dept-aerospace.png" class="rounded mb-1" style="height: 60px; object-fit: cover;" /><span class="small fw-bold">Aerospace</span></div></div>
+                    <div class="col-sm-4"><div class="card p-2 border text-center"><img src="/images/dept-medical.png" class="rounded mb-1" style="height: 60px; object-fit: cover;" /><span class="small fw-bold">Medical</span></div></div>
+                    <div class="col-sm-4"><div class="card p-2 border text-center"><img src="/images/dept-nanosciences.png" class="rounded mb-1" style="height: 60px; object-fit: cover;" /><span class="small fw-bold">Nanosciences</span></div></div>
+                    <div class="col-sm-4"><div class="card p-2 border text-center"><img src="/images/dept-humanities.png" class="rounded mb-1" style="height: 60px; object-fit: cover;" /><span class="small fw-bold">Humanities</span></div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- QUICK GOVERNANCE SHORTCUTS -->
+<div class="row g-3">
+    <div class="col-md-3">
+        <a asp-action="Students" class="card ssu-card p-3 border text-decoration-none text-dark h-100">
+            <div class="d-flex align-items-center gap-3">
+                <div class="bg-primary-subtle text-primary p-3 rounded-3 fs-3"><i class="bi bi-person-lines-fill"></i></div>
+                <div>
+                    <h6 class="fw-bold mb-0">Students Directory</h6>
+                    <div class="small text-muted">Manage student records & standing</div>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-3">
+        <a asp-action="Courses" class="card ssu-card p-3 border text-decoration-none text-dark h-100">
+            <div class="d-flex align-items-center gap-3">
+                <div class="bg-success-subtle text-success p-3 rounded-3 fs-3"><i class="bi bi-journal-bookmark-fill"></i></div>
+                <div>
+                    <h6 class="fw-bold mb-0">Course Master</h6>
+                    <div class="small text-muted">Curriculum & prerequisites</div>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-3">
+        <a asp-action="Finance" class="card ssu-card p-3 border text-decoration-none text-dark h-100">
+            <div class="d-flex align-items-center gap-3">
+                <div class="bg-warning-subtle text-warning p-3 rounded-3 fs-3"><i class="bi bi-cash-stack"></i></div>
+                <div>
+                    <h6 class="fw-bold mb-0">Finance & Holds</h6>
+                    <div class="small text-muted">Invoices & academic holds</div>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-3">
+        <a asp-action="Admissions" class="card ssu-card p-3 border text-decoration-none text-dark h-100">
+            <div class="d-flex align-items-center gap-3">
+                <div class="bg-info-subtle text-info p-3 rounded-3 fs-3"><i class="bi bi-person-plus-fill"></i></div>
+                <div>
+                    <h6 class="fw-bold mb-0">Admissions Review</h6>
+                    <div class="small text-muted">Convert applicants to students</div>
+                </div>
+            </div>
+        </a>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        // 1. Department Enrollment Chart
+        const deptLabels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.DepartmentLabels));
+        const deptCounts = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.DepartmentStudentCounts));
+
+        new Chart(document.getElementById('deptChart'), {
+            type: 'bar',
+            data: {
+                labels: deptLabels.length ? deptLabels : ['CSE', 'ECE', 'ME', 'SSB'],
+                datasets: [{
+                    label: 'Enrolled Students',
+                    data: deptCounts.length ? deptCounts : [15, 10, 8, 12],
+                    backgroundColor: ['#10243A', '#2457C5', '#D8A744', '#158A78'],
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+
+        // 2. Registration Status Breakdown
+        const regLabels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.RegistrationStatusLabels));
+        const regCounts = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.RegistrationStatusCounts));
+
+        new Chart(document.getElementById('regStatusChart'), {
+            type: 'doughnut',
+            data: {
+                labels: regLabels.length ? regLabels : ['Confirmed', 'Pending Advisor', 'Draft'],
+                datasets: [{
+                    data: regCounts.length ? regCounts : [1, 1, 0],
+                    backgroundColor: ['#158A78', '#D8A744', '#64748B']
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false
+            }
+        });
+    });
+</script>
+}

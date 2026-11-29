@@ -1,0 +1,64 @@
+@model List<Student>
+@{
+    ViewData["Title"] = "Class Roster - SSU Faculty";
+    Layout = "_FacultyLayout";
+    var offering = ViewBag.Offering as CourseOffering;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <a asp-action="Courses" class="text-decoration-none small text-muted">&larr; Back to Assigned Courses</a>
+        <h2 class="fw-bold text-dark mb-0">Class Roster: @offering?.Course?.Code</h2>
+        <p class="text-muted small mb-0">@offering?.Course?.Title • Section @offering?.SectionCode • Total Enrolled: @Model.Count</p>
+    </div>
+    <div class="d-flex gap-2">
+        <button onclick="window.print()" class="btn btn-outline-dark btn-sm no-print">
+            <i class="bi bi-printer me-1"></i> Print Roster
+        </button>
+        <a asp-action="Attendance" asp-route-offeringId="@offering?.Id" class="btn btn-ssu-gold btn-sm">
+            <i class="bi bi-clipboard-check me-1"></i> Attendance Sheet
+        </a>
+    </div>
+</div>
+
+<div class="card ssu-card border shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle ssu-table mb-0">
+            <thead>
+                <tr>
+                    <th style="width: 50px;">#</th>
+                    <th>Student ID</th>
+                    <th>Student Name</th>
+                    <th>Degree Programme</th>
+                    <th>Semester</th>
+                    <th>Email</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="7" class="text-center py-5 text-muted">No students currently enrolled in this section.</td>
+                    </tr>
+                }
+                else
+                {
+                    int idx = 1;
+                    @foreach (var s in Model)
+                    {
+                        <tr>
+                            <td>@(idx++)</td>
+                            <td class="fw-bold text-primary">@s.StudentNumber</td>
+                            <td class="fw-semibold">@s.FullName</td>
+                            <td>@s.Programme?.Name</td>
+                            <td>Semester @s.CurrentSemester</td>
+                            <td>@s.Email</td>
+                            <td><span class="badge bg-success">@s.StudentStatus</span></td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

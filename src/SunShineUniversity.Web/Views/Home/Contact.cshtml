@@ -1,0 +1,87 @@
+@{
+    ViewData["Title"] = "Contact Sun Shine University";
+}
+
+<div class="bg-primary py-5 text-white">
+    <div class="container text-center">
+        <h1 class="display-5 fw-bold">Connect With Us</h1>
+        <p class="lead mb-0 text-white-50">Admissions inquiries, academic affairs, and campus visits</p>
+    </div>
+</div>
+
+<div class="container py-5">
+    <div class="row g-5">
+        <div class="col-lg-6">
+            <h3 class="fw-bold mb-3">Send Us an Inquiry</h3>
+            <p class="text-secondary small mb-4">Our admissions officers and academic advisors will respond within 24–48 hours.</p>
+
+            <form onsubmit="alert('Thank you for contacting Sun Shine University. Our academic office has received your message.'); return false;">
+                <div class="mb-3">
+                    <label class="form-label small fw-bold">Full Name</label>
+                    <input type="text" class="form-control" required placeholder="e.g. Rahul Verma" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-bold">Email Address</label>
+                    <input type="email" class="form-control" required placeholder="name@example.com" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-bold">Inquiry Type</label>
+                    <select class="form-select">
+                        <option>Undergraduate Admissions</option>
+                        <option>Postgraduate Admissions</option>
+                        <option>Course Registration & Transfers</option>
+                        <option>Campus Visit & Tour</option>
+                        <option>General Inquiries</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-bold">Message</label>
+                    <textarea class="form-control" rows="4" required placeholder="Write your inquiry here..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-ssu-gold px-4 py-2 fw-bold">Submit Message</button>
+            </form>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+                <img src="/images/campus-range.png" alt="Sun Shine University Main Entrance" class="img-fluid" style="height: 240px; width: 100%; object-fit: cover;" />
+                <div class="card-body bg-dark text-white p-3">
+                    <span class="badge bg-warning text-dark mb-1">Campus Location</span>
+                    <h6 class="fw-bold mb-0">Sun Shine University Main Campus</h6>
+                    <small class="text-white-50">Concentric Ring 1 — Grand Ceremonial Entrance Gate</small>
+                </div>
+            </div>
+
+            <h3 class="fw-bold mb-4">Campus Directory</h3>
+
+            <div class="card ssu-card p-4 border mb-4">
+                <h5 class="fw-bold mb-3 text-primary"><i class="bi bi-geo-alt-fill me-2 text-warning"></i>Main Campus Address</h5>
+                <p class="text-secondary small mb-0">
+                    Sun Shine University (SSU)<br />
+                    Solaris Academic Complex, Knowledge Ring 4<br />
+                    Knowledge City, PIN: 110001
+                </p>
+            </div>
+
+            <div class="card ssu-card p-4 border mb-4">
+                <h5 class="fw-bold mb-3 text-primary"><i class="bi bi-telephone-fill me-2 text-warning"></i>Key Office Contacts</h5>
+                <ul class="list-unstyled small mb-0">
+                    <li class="py-1"><strong>Admissions Hotline:</strong> +91 (011) 2876-9000</li>
+                    <li class="py-1"><strong>Office of the Registrar:</strong> +91 (011) 2876-9111</li>
+                    <li class="py-1"><strong>Student Accounts & Finance:</strong> +91 (011) 2876-9222</li>
+                    <li class="py-1"><strong>Admissions Email:</strong> admissions@sunshine.edu</li>
+                    <li class="py-1"><strong>Registrar Email:</strong> registrar@sunshine.edu</li>
+                </ul>
+            </div>
+
+            <div class="card bg-dark text-white p-4 border-0 rounded-3">
+                <h5 class="fw-bold mb-2 text-warning"><i class="bi bi-clock me-2"></i>Visiting Hours</h5>
+                <p class="small text-white-50 mb-0">
+                    Monday – Friday: 9:00 AM – 5:00 PM<br />
+                    Saturday: 9:00 AM – 1:00 PM (Admissions Counseling)<br />
+                    Sunday & Gazetted Holidays: Closed
+                </p>
+            </div>
+        </div>
+    </div>
+</div>

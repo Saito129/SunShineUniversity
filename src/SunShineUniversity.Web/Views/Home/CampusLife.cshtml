@@ -1,0 +1,172 @@
+@{
+    ViewData["Title"] = "Campus Life & Facilities — Sun Shine University";
+}
+
+<div class="bg-primary py-5 text-white">
+    <div class="container text-center">
+        <h1 class="display-5 fw-bold">Life at Sun Shine University</h1>
+        <p class="lead mb-0 text-white-50">Vibrant student culture, world-class dining, futuristic architecture, and collaborative learning</p>
+    </div>
+</div>
+
+<div class="container py-5">
+    <!-- CAMPUS PANORAMA BANNER -->
+    <div class="card border-0 shadow-lg rounded-4 overflow-hidden mb-5">
+        <img src="/images/campus-range.png" alt="Sun Shine University Concentric Campus" class="img-fluid" style="max-height: 480px; width: 100%; object-fit: cover;" />
+        <div class="card-body bg-dark text-white p-4 p-lg-5">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <span class="badge bg-warning text-dark px-3 py-1 mb-2 fw-bold text-uppercase">The SSU Campus</span>
+                    <h2 class="fw-bold mb-2 text-white">A Futuristic Ecosystem for Learning & Living</h2>
+                    <p class="text-white-50 mb-0">
+                        Designed with concentric ring avenues, illuminated entrance arches, pedestrian-friendly landscaped plazas, and dedicated research pavilions, our campus is built to inspire curiosity, creativity, and community.
+                    </p>
+                </div>
+                <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+                    <a asp-controller="Admissions" asp-action="Apply" class="btn btn-ssu-gold btn-lg px-4 shadow">
+                        <i class="bi bi-mortarboard-fill me-2"></i> Join Our Community
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FEATURED FACILITY 1: CANTEEN -->
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-5">
+        <div class="row g-0 align-items-center">
+            <div class="col-lg-6">
+                <img src="/images/facility-canteen.png" alt="Sun Shine University Canteen" class="img-fluid h-100 w-100" style="min-height: 360px; object-fit: cover;" />
+            </div>
+            <div class="col-lg-6 p-4 p-lg-5">
+                <div class="badge bg-warning text-dark px-3 py-1 mb-2 fw-bold text-uppercase">Culinary & Community</div>
+                <h2 class="fw-bold mb-3">Sun Shine Central Dining Pavilion & Canteen</h2>
+                <p class="text-secondary">
+                    Housed beneath an expansive sunlit glass dome, our Central Canteen is the social heartbeat of campus life. Serving over 3,000 students and scholars daily, the pavilion features diverse culinary stations:
+                </p>
+                <div class="row g-2 text-secondary small mb-4">
+                    <div class="col-sm-6"><i class="bi bi-check-circle-fill text-warning me-2"></i> Multi-cuisine hot meals & international chef specials</div>
+                    <div class="col-sm-6"><i class="bi bi-check-circle-fill text-warning me-2"></i> Farm-to-table organic salad & juice bar</div>
+                    <div class="col-sm-6"><i class="bi bi-check-circle-fill text-warning me-2"></i> Artisanal espresso coffee lounge & bakery</div>
+                    <div class="col-sm-6"><i class="bi bi-check-circle-fill text-warning me-2"></i> Eco-friendly cashless digital ordering & payment</div>
+                </div>
+                <div class="d-flex gap-3">
+                    <span class="badge bg-light text-dark border p-2"><i class="bi bi-clock me-1"></i> Open: 7:00 AM – 10:00 PM</span>
+                    <span class="badge bg-light text-dark border p-2"><i class="bi bi-shield-check me-1"></i> Certified Quality Standards</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FEATURED FACILITY 2: LECTURE HALL -->
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-5">
+        <div class="row g-0 align-items-center flex-lg-row-reverse">
+            <div class="col-lg-6">
+                <img src="/images/facility-lecture-hall.png" alt="Smart Lecture Amphitheater" class="img-fluid h-100 w-100" style="min-height: 360px; object-fit: cover;" />
+            </div>
+            <div class="col-lg-6 p-4 p-lg-5">
+                <div class="badge bg-primary text-white px-3 py-1 mb-2 fw-bold text-uppercase">Learning Innovation</div>
+                <h2 class="fw-bold mb-3">Smart Amphitheaters & High-Tech Auditoriums</h2>
+                <p class="text-secondary">
+                    Our tiered lecture amphitheaters blend architectural acoustics with cutting-edge instructional technology. Designed for immersive interactive lectures, international symposia, and live algorithmic demonstrations.
+                </p>
+                <div class="row g-2 text-secondary small mb-4">
+                    <div class="col-sm-6"><i class="bi bi-check-circle-fill text-primary me-2"></i> 4K curved scientific visual screen walls</div>
+                    <div class="col-sm-6"><i class="bi bi-check-circle-fill text-primary me-2"></i> Student terminals with SSU Portal integration</div>
+                    <div class="col-sm-6"><i class="bi bi-check-circle-fill text-primary me-2"></i> Multi-zone digital microphone array</div>
+                    <div class="col-sm-6"><i class="bi bi-check-circle-fill text-primary me-2"></i> Automated lecture recording & cloud archive</div>
+                </div>
+                <div class="d-flex gap-3">
+                    <span class="badge bg-light text-dark border p-2"><i class="bi bi-broadcast me-1"></i> Hybrid Streaming Ready</span>
+                    <span class="badge bg-light text-dark border p-2"><i class="bi bi-people me-1"></i> 250 Seating Capacity</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FEATURED FACILITY 3: 6 FACULTY PAVILIONS GRID -->
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-5">
+        <div class="card-header bg-dark text-white p-4">
+            <span class="badge bg-success text-white px-3 py-1 mb-2 fw-bold text-uppercase">Specialized Research</span>
+            <h3 class="fw-bold mb-0">Six Specialized Faculty Research Pavilions</h3>
+        </div>
+        <div class="card-body p-4 bg-light">
+            <div class="row g-4 align-items-center mb-4">
+                <div class="col-lg-6">
+                    <img src="/images/campus-faculties-grid.png" alt="Six Faculty Pavilions Overview" class="img-fluid rounded-4 shadow" />
+                </div>
+                <div class="col-lg-6">
+                    <h4 class="fw-bold text-dark mb-2">Dedicated Facilities for Every Discipline</h4>
+                    <p class="text-secondary small">
+                        From the supersonic wind tunnels and rocket hangars in Aerospace to cleanroom nanofabrication domes and anatomical simulation suites in Medicine, our students study inside dedicated, purpose-built research architecture.
+                    </p>
+                    <div class="row g-2 small">
+                        <div class="col-6"><span class="badge bg-white text-dark border p-2 w-100 text-start"><i class="bi bi-gear text-primary me-1"></i> Engineering Pavilion</span></div>
+                        <div class="col-6"><span class="badge bg-white text-dark border p-2 w-100 text-start"><i class="bi bi-cpu text-primary me-1"></i> Technology Complex</span></div>
+                        <div class="col-6"><span class="badge bg-white text-dark border p-2 w-100 text-start"><i class="bi bi-airplane text-primary me-1"></i> Aerospace Hangar</span></div>
+                        <div class="col-6"><span class="badge bg-white text-dark border p-2 w-100 text-start"><i class="bi bi-heart-pulse text-primary me-1"></i> Medical Sciences</span></div>
+                        <div class="col-6"><span class="badge bg-white text-dark border p-2 w-100 text-start"><i class="bi bi-atom text-primary me-1"></i> Nanosciences Dome</span></div>
+                        <div class="col-6"><span class="badge bg-white text-dark border p-2 w-100 text-start"><i class="bi bi-book text-primary me-1"></i> Humanities Center</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- STUDENT LIFE PILLARS -->
+    <div class="row g-4 mb-5">
+        <div class="col-lg-4 col-md-6">
+            <div class="card ssu-card h-100 p-4 border">
+                <div class="fs-1 text-primary mb-3"><i class="bi bi-book"></i></div>
+                <h4 class="fw-bold">Solaris Central Library</h4>
+                <p class="text-secondary small">
+                    Over 200,000 print volumes, high-speed digital research terminals, subscription to global IEEE, ACM, and Springer journals, and 24/7 collaborative study pods.
+                </p>
+            </div>
+        </div>
+        <div class="col-lg-4 col-md-6">
+            <div class="card ssu-card h-100 p-4 border">
+                <div class="fs-1 text-warning mb-3"><i class="bi bi-cpu"></i></div>
+                <h4 class="fw-bold">Advanced Computing Hub</h4>
+                <p class="text-secondary small">
+                    High-performance GPU cluster for deep learning research, robotics arenas, IoT hardware prototyping laboratories, and VR simulation suites.
+                </p>
+            </div>
+        </div>
+        <div class="col-lg-4 col-md-6">
+            <div class="card ssu-card h-100 p-4 border">
+                <div class="fs-1 text-success mb-3"><i class="bi bi-houses"></i></div>
+                <h4 class="fw-bold">On-Campus Residences</h4>
+                <p class="text-secondary small">
+                    Modern student residential halls with high-speed fiber internet, dining facilities offering diverse dietary choices, recreational lounges, and 24-hour security.
+                </p>
+            </div>
+        </div>
+        <div class="col-lg-4 col-md-6">
+            <div class="card ssu-card h-100 p-4 border">
+                <div class="fs-1 text-danger mb-3"><i class="bi bi-trophy"></i></div>
+                <h4 class="fw-bold">Athletics & Recreation</h4>
+                <p class="text-secondary small">
+                    Olympic-standard aquatic complex, indoor basketball arena, FIFA-regulation turf, gymnasiums, and collegiate sports leagues.
+                </p>
+            </div>
+        </div>
+        <div class="col-lg-4 col-md-6">
+            <div class="card ssu-card h-100 p-4 border">
+                <div class="fs-1 text-info mb-3"><i class="bi bi-people"></i></div>
+                <h4 class="fw-bold">Student Clubs & Societies</h4>
+                <p class="text-secondary small">
+                    Over 40 active student-run chapters covering competitive programming, AI ethics, debating, aerospace rocketry, performing arts, and entrepreneurship.
+                </p>
+            </div>
+        </div>
+        <div class="col-lg-4 col-md-6">
+            <div class="card ssu-card h-100 p-4 border">
+                <div class="fs-1 text-secondary mb-3"><i class="bi bi-heart-pulse"></i></div>
+                <h4 class="fw-bold">Health & Wellness Center</h4>
+                <p class="text-secondary small">
+                    Comprehensive campus medical clinic, confidential mental health counseling, wellness coaching, and round-the-clock emergency care.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
