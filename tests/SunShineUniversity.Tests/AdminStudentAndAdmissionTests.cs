@@ -208,5 +208,45 @@ namespace SunShineUniversity.Tests
 
             await transaction.RollbackAsync();
         }
+
+        [Fact]
+        public async Task ConvertApplicant_And_StudentCredentialLinkAndEmailUpdate_PersistCleanly()
+        {
+            using var context = CreateDbContext();
+            await using var transaction = await context.Database.BeginTransactionAsync();
+
+            var programme = await context.Programmes.FirstAsync();
+            var application = new AdmissionApplication
+            {
+                ApplicationNumber = "SSU-APP-TEST-CRED",
+                FullName = "Kiran Patel",
+                Email = "kiran.patel@example.com",
+                DateOfBirth = DateTime.UtcNow.AddYears(-19),
+                ProgrammeId = programme.Id,
+                Status = ApplicationStatus.Submitted
+            };
+            context.AdmissionApplications.Add(application);
+            await context.SaveChangesAsync();
+
+            var admissionService = new AdmissionService(context);
+            var studentService = new StudentService(context);
+
+            var student = await admissionService.ConvertApplicantToStudentAsync(application.Id);
+            Assert.False(string.IsNullOrWhiteSpace(student.StudentNumber));
+            Assert.StartsWith($"SSU-{DateTime.UtcNow.Year}-", student.StudentNumber);
+
+            bool linked = await studentService.LinkUserAccountAsync(student.Id, "identity-user-123", "kiran.patel@sunshine.edu");
+            Assert.True(linked);
+
+            bool emailUpdated = await studentService.UpdateLoginEmailAsync(student.Id, "kiran.updated@sunshine.edu");
+            Assert.True(emailUpdated);
+
+            var reloaded = await studentService.GetStudentByStudentNumberAsync(student.StudentNumber);
+            Assert.NotNull(reloaded);
+            Assert.Equal("identity-user-123", reloaded!.UserId);
+            Assert.Equal("kiran.updated@sunshine.edu", reloaded.Email);
+
+            await transaction.RollbackAsync();
+        }
     }
 }

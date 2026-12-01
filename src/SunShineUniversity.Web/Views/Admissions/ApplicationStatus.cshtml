@@ -84,15 +84,21 @@
 
                     @if (Model.Status == ApplicationStatus.Accepted && Model.ConvertedStudent != null)
                     {
-                        <div class="alert alert-success d-flex align-items-center gap-3">
-                            <i class="bi bi-patch-check-fill fs-2"></i>
-                            <div>
+                        <div class="alert alert-success d-flex align-items-start gap-3">
+                            <i class="bi bi-patch-check-fill fs-2 mt-1"></i>
+                            <div class="w-100">
                                 <h6 class="fw-bold mb-1">Congratulations! You have been accepted to SSU!</h6>
-                                <div class="small">
-                                    Official Student Number: <strong>@Model.ConvertedStudent.StudentNumber</strong>.<br />
-                                    You can now log in to the Student Portal to begin course pre-registration.
+                                <div class="small mb-2">
+                                    Official Student ID: <strong>@Model.ConvertedStudent.StudentNumber</strong><br />
+                                    Login Email: <strong>@Model.ConvertedStudent.Email</strong><br />
+                                    You can sign in via your personal Student Login Window using your Student ID or Email, and update your credentials anytime in <strong>My Profile</strong>.
                                 </div>
-                                <a asp-controller="Account" asp-action="Login" class="btn btn-sm btn-success mt-2">Go to Student Login &rarr;</a>
+                                <a asp-controller="Account"
+                                   asp-action="StudentLogin"
+                                   asp-route-studentId="@Model.ConvertedStudent.StudentNumber"
+                                   class="btn btn-sm btn-success fw-bold">
+                                    <i class="bi bi-box-arrow-in-right me-1"></i> Open My Student Login Window &rarr;
+                                </a>
                             </div>
                         </div>
                     }

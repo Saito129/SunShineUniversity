@@ -309,7 +309,11 @@ namespace SunShineUniversity.Application.Services
             var advisor = await _context.AcademicAdvisors.FirstOrDefaultAsync(a => a.AssignedDepartmentId == app.Programme!.DepartmentId)
                 ?? await _context.AcademicAdvisors.FirstOrDefaultAsync();
 
-            string studentNumber = $"SSU-{DateTime.UtcNow.Year}-{new Random().Next(100, 999)}";
+            string studentNumber;
+            do
+            {
+                studentNumber = $"SSU-{DateTime.UtcNow.Year}-{Random.Shared.Next(100, 9999):D3}";
+            } while (await _context.Students.AnyAsync(s => s.StudentNumber == studentNumber));
 
             var student = new Student
             {

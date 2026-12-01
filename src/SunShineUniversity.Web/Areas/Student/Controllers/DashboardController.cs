@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Security.Claims;
 using System.Threading.Tasks;
@@ -28,6 +29,7 @@ namespace SunShineUniversity.Web.Areas.Student.Controllers
         private readonly IReportService _reportService;
         private readonly IApplicationDbContext _context;
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly SignInManager<ApplicationUser> _signInManager;
 
         public DashboardController(
             IStudentService studentService,
@@ -37,7 +39,8 @@ namespace SunShineUniversity.Web.Areas.Student.Controllers
             INotificationService notificationService,
             IReportService reportService,
             IApplicationDbContext context,
-            UserManager<ApplicationUser> userManager)
+            UserManager<ApplicationUser> userManager,
+            SignInManager<ApplicationUser> signInManager)
         {
             _studentService = studentService;
             _courseService = courseService;
@@ -47,6 +50,7 @@ namespace SunShineUniversity.Web.Areas.Student.Controllers
             _reportService = reportService;
             _context = context;
             _userManager = userManager;
+            _signInManager = signInManager;
         }
 
         private async Task<Domain.Entities.Student?> GetCurrentStudentAsync()
@@ -89,6 +93,13 @@ namespace SunShineUniversity.Web.Areas.Student.Controllers
         {
             var student = await GetCurrentStudentAsync();
             if (student == null) return NotFound();
+
+            var loginUser = !string.IsNullOrWhiteSpace(student.UserId)
+                ? await _userManager.FindByIdAsync(student.UserId)
+                : await _userManager.GetUserAsync(User);
+
+            ViewBag.LoginEmail = loginUser?.Email ?? student.Email;
+            ViewBag.HasLoginAccount = loginUser != null;
             return View(student);
         }
 
@@ -101,6 +112,118 @@ namespace SunShineUniversity.Web.Areas.Student.Controllers
 
             await _studentService.UpdateProfileAsync(student.Id, phoneNumber, address, guardianName, guardianPhone);
             TempData["SuccessMessage"] = "Profile contact details successfully updated.";
+            return RedirectToAction(nameof(Profile));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdateCredentials(string currentPassword, string? newEmail, string? newPassword, string? confirmPassword)
+        {
+            var student = await GetCurrentStudentAsync();
+            if (student == null) return NotFound();
+
+            var currentUser = await _userManager.GetUserAsync(User);
+            var targetUser = !string.IsNullOrWhiteSpace(student.UserId)
+                ? await _userManager.FindByIdAsync(student.UserId)
+                : currentUser;
+
+            if (targetUser == null)
+            {
+                TempData["ErrorMessage"] = "No linked login account was found for this student profile.";
+                return RedirectToAction(nameof(Profile));
+            }
+
+            if (string.IsNullOrWhiteSpace(currentPassword) || !await _userManager.CheckPasswordAsync(targetUser, currentPassword))
+            {
+                TempData["ErrorMessage"] = "Your current password is incorrect. Please verify it before updating credentials.";
+                return RedirectToAction(nameof(Profile));
+            }
+
+            bool emailProvided = !string.IsNullOrWhiteSpace(newEmail) &&
+                !string.Equals(newEmail.Trim(), targetUser.Email, StringComparison.OrdinalIgnoreCase);
+            bool passwordProvided = !string.IsNullOrWhiteSpace(newPassword);
+
+            if (!emailProvided && !passwordProvided)
+            {
+                TempData["ErrorMessage"] = "Please enter a new login email or a new password to update.";
+                return RedirectToAction(nameof(Profile));
+            }
+
+            if (emailProvided)
+            {
+                string trimmedEmail = newEmail!.Trim();
+                if (!new EmailAddressAttribute().IsValid(trimmedEmail))
+                {
+                    TempData["ErrorMessage"] = "Please enter a valid email address.";
+                    return RedirectToAction(nameof(Profile));
+                }
+
+                var duplicate = await _userManager.FindByEmailAsync(trimmedEmail);
+                if (duplicate != null && duplicate.Id != targetUser.Id)
+                {
+                    TempData["ErrorMessage"] = $"The email '{trimmedEmail}' is already in use by another account.";
+                    return RedirectToAction(nameof(Profile));
+                }
+
+                var setEmailRes = await _userManager.SetEmailAsync(targetUser, trimmedEmail);
+                var setUserRes = setEmailRes.Succeeded ? await _userManager.SetUserNameAsync(targetUser, trimmedEmail) : setEmailRes;
+                if (!setUserRes.Succeeded)
+                {
+                    TempData["ErrorMessage"] = string.Join("; ", setUserRes.Errors.Select(e => e.Description));
+                    return RedirectToAction(nameof(Profile));
+                }
+
+                await _studentService.UpdateLoginEmailAsync(student.Id, trimmedEmail);
+            }
+
+            if (passwordProvided)
+            {
+                if (newPassword!.Length < 6)
+                {
+                    TempData["ErrorMessage"] = "New password must be at least 6 characters long.";
+                    return RedirectToAction(nameof(Profile));
+                }
+
+                if (newPassword != confirmPassword)
+                {
+                    TempData["ErrorMessage"] = "New password and confirmation password do not match.";
+                    return RedirectToAction(nameof(Profile));
+                }
+
+                var pwdRes = await _userManager.ChangePasswordAsync(targetUser, currentPassword, newPassword);
+                if (!pwdRes.Succeeded)
+                {
+                    TempData["ErrorMessage"] = string.Join("; ", pwdRes.Errors.Select(e => e.Description));
+                    return RedirectToAction(nameof(Profile));
+                }
+            }
+
+            if (currentUser != null && currentUser.Id == targetUser.Id)
+            {
+                await _signInManager.RefreshSignInAsync(targetUser);
+            }
+
+            // Clear any initial temporary password note from converted application remarks once updated
+            var linkedApps = await _context.AdmissionApplications
+                .Where(a => a.ConvertedStudentId == student.Id && a.AdminReviewRemarks.Contains("Initial Password:"))
+                .ToListAsync();
+            foreach (var app in linkedApps)
+            {
+                app.AdminReviewRemarks = $"Accepted & Enrolled | Student ID: {student.StudentNumber} | Login credentials verified by student.";
+            }
+            if (linkedApps.Any())
+            {
+                await _context.SaveChangesAsync();
+            }
+
+            await _notificationService.SendNotificationAsync(
+                targetUser.Id,
+                "Login Credentials Updated",
+                "Your Sun Shine University portal login credentials were updated successfully from your Profile settings.",
+                "Info",
+                "/Student/Dashboard/Profile");
+
+            TempData["SuccessMessage"] = "Your login credentials have been updated successfully.";
             return RedirectToAction(nameof(Profile));
         }
 

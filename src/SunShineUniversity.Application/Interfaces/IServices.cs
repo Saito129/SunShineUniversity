@@ -43,6 +43,8 @@ namespace SunShineUniversity.Application.Interfaces
         Task<bool> RequestDocumentAsync(int studentId, DocumentType type, string purpose);
         Task<List<DocumentRequest>> GetStudentDocumentRequestsAsync(int studentId);
         Task<bool> UpdateProfileAsync(int studentId, string phone, string address, string guardianName, string guardianPhone);
+        Task<bool> UpdateLoginEmailAsync(int studentId, string newEmail);
+        Task<bool> LinkUserAccountAsync(int studentId, string userId, string? emailOverride = null);
         Task<bool> UpdateStudentStatusAsync(int studentId, StudentStatus status);
         Task<bool> RemoveStudentAsync(int studentId);
     }

@@ -125,6 +125,32 @@ namespace SunShineUniversity.Application.Services
             return await _context.SaveChangesAsync() > 0;
         }
 
+        public async Task<bool> UpdateLoginEmailAsync(int studentId, string newEmail)
+        {
+            var student = await _context.Students.FindAsync(studentId);
+            if (student == null) return false;
+
+            student.Email = newEmail.Trim();
+            student.UpdatedAt = DateTime.UtcNow;
+
+            return await _context.SaveChangesAsync() > 0;
+        }
+
+        public async Task<bool> LinkUserAccountAsync(int studentId, string userId, string? emailOverride = null)
+        {
+            var student = await _context.Students.FindAsync(studentId);
+            if (student == null) return false;
+
+            student.UserId = userId;
+            if (!string.IsNullOrWhiteSpace(emailOverride))
+            {
+                student.Email = emailOverride.Trim();
+            }
+            student.UpdatedAt = DateTime.UtcNow;
+
+            return await _context.SaveChangesAsync() > 0;
+        }
+
         public async Task<bool> UpdateStudentStatusAsync(int studentId, StudentStatus status)
         {
             var student = await _context.Students.FindAsync(studentId);

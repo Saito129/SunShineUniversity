@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Security.Cryptography;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -200,6 +201,109 @@ namespace SunShineUniversity.Web.Areas.Admin.Controllers
             return View(apps);
         }
 
+        private static string GenerateTemporaryPassword(string studentNumber)
+        {
+            const string chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789";
+            Span<char> suffix = stackalloc char[4];
+            for (int i = 0; i < suffix.Length; i++)
+            {
+                suffix[i] = chars[RandomNumberGenerator.GetInt32(chars.Length)];
+            }
+
+            string rollSuffix = studentNumber.Split('-').LastOrDefault() ?? "2026";
+            return $"SSU@{rollSuffix}#{new string(suffix)}";
+        }
+
+        private async Task<(string LoginEmail, string TempPassword, bool CreatedNew)> ProvisionOrResetStudentAccountAsync(
+            Domain.Entities.Student student,
+            bool resetIfExists)
+        {
+            ApplicationUser? existingUser = null;
+            if (!string.IsNullOrWhiteSpace(student.UserId))
+            {
+                existingUser = await _userManager.FindByIdAsync(student.UserId);
+            }
+            existingUser ??= await _userManager.FindByEmailAsync(student.Email);
+
+            string tempPassword = GenerateTemporaryPassword(student.StudentNumber);
+
+            if (existingUser != null)
+            {
+                if (string.IsNullOrWhiteSpace(student.UserId) || existingUser.PersonId != student.Id)
+                {
+                    await _studentService.LinkUserAccountAsync(student.Id, existingUser.Id, existingUser.Email);
+                    existingUser.PersonId = student.Id;
+                    await _userManager.UpdateAsync(existingUser);
+                }
+
+                if (!await _userManager.IsInRoleAsync(existingUser, "Student"))
+                {
+                    await _userManager.AddToRoleAsync(existingUser, "Student");
+                }
+
+                if (resetIfExists)
+                {
+                    if (await _userManager.HasPasswordAsync(existingUser))
+                    {
+                        var removeRes = await _userManager.RemovePasswordAsync(existingUser);
+                        if (!removeRes.Succeeded)
+                        {
+                            throw new InvalidOperationException(string.Join("; ", removeRes.Errors.Select(e => e.Description)));
+                        }
+                    }
+
+                    var addRes = await _userManager.AddPasswordAsync(existingUser, tempPassword);
+                    if (!addRes.Succeeded)
+                    {
+                        throw new InvalidOperationException(string.Join("; ", addRes.Errors.Select(e => e.Description)));
+                    }
+                }
+
+                return (existingUser.Email ?? student.Email, resetIfExists ? tempPassword : string.Empty, false);
+            }
+
+            string candidateEmail = string.IsNullOrWhiteSpace(student.Email)
+                ? $"{student.StudentNumber.ToLowerInvariant()}@sunshine.edu"
+                : student.Email.Trim();
+
+            if (await _userManager.FindByEmailAsync(candidateEmail) != null)
+            {
+                candidateEmail = $"{student.StudentNumber.ToLowerInvariant()}@sunshine.edu";
+            }
+
+            var newUser = new ApplicationUser
+            {
+                UserName = candidateEmail,
+                Email = candidateEmail,
+                FullName = student.FullName,
+                UserRole = "Student",
+                PersonId = student.Id,
+                EmailConfirmed = true,
+                IsActive = true
+            };
+
+            var createResult = await _userManager.CreateAsync(newUser, tempPassword);
+            if (!createResult.Succeeded)
+            {
+                throw new InvalidOperationException(string.Join("; ", createResult.Errors.Select(e => e.Description)));
+            }
+
+            await _userManager.AddToRoleAsync(newUser, "Student");
+            await _studentService.LinkUserAccountAsync(student.Id, newUser.Id, candidateEmail);
+
+            _context.Notifications.Add(new Notification
+            {
+                UserId = newUser.Id,
+                Title = "Welcome to Sun Shine University",
+                Message = $"Your unique student portal login is active (Student ID: {student.StudentNumber}). Visit My Profile to customize your login email or password.",
+                Type = "Success",
+                ActionUrl = "/Student/Dashboard/Profile"
+            });
+            await _context.SaveChangesAsync();
+
+            return (candidateEmail, tempPassword, true);
+        }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> AcceptApplicant(int id)
@@ -207,7 +311,37 @@ namespace SunShineUniversity.Web.Areas.Admin.Controllers
             try
             {
                 var student = await _admissionService.ConvertApplicantToStudentAsync(id);
-                TempData["SuccessMessage"] = $"Applicant successfully accepted! New student record created with Student ID: {student.StudentNumber}.";
+                var (loginEmail, tempPassword, createdNew) = await ProvisionOrResetStudentAccountAsync(student, resetIfExists: false);
+
+                var admin = await _userManager.GetUserAsync(User);
+                var app = await _context.AdmissionApplications.FindAsync(id);
+                if (app != null && !string.IsNullOrEmpty(tempPassword))
+                {
+                    app.ReviewedBy = admin?.FullName ?? "Administrator";
+                    app.DecisionDate = DateTime.UtcNow;
+                    app.AdminReviewRemarks = $"Accepted & Enrolled | Student ID: {student.StudentNumber} | Login Email: {loginEmail} | Initial Password: {tempPassword}";
+                    await _context.SaveChangesAsync();
+                }
+
+                _context.AuditLogs.Add(new AuditLog
+                {
+                    UserId = admin?.Id ?? string.Empty,
+                    UserEmail = admin?.Email ?? "admin@sunshine.edu",
+                    Action = "AcceptApplicant",
+                    EntityName = "AdmissionApplication",
+                    EntityId = id.ToString(),
+                    Details = $"Accepted applicant into Student {student.FullName} ({student.StudentNumber}), login account {(createdNew ? "provisioned" : "linked")} ({loginEmail})."
+                });
+                await _context.SaveChangesAsync();
+
+                TempData["SuccessMessage"] = $"Applicant accepted! Student ID {student.StudentNumber} and unique login credentials have been created.";
+                TempData["ProvisionedStudentName"] = student.FullName;
+                TempData["ProvisionedStudentNumber"] = student.StudentNumber;
+                TempData["ProvisionedEmail"] = loginEmail;
+                if (!string.IsNullOrEmpty(tempPassword))
+                {
+                    TempData["ProvisionedTempPassword"] = tempPassword;
+                }
             }
             catch (Exception ex)
             {
@@ -215,6 +349,46 @@ namespace SunShineUniversity.Web.Areas.Admin.Controllers
             }
 
             return RedirectToAction(nameof(Admissions));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ProvisionStudentCredentials(int id)
+        {
+            var student = await _studentService.GetStudentByIdAsync(id);
+            if (student == null)
+            {
+                TempData["ErrorMessage"] = "Student record not found.";
+                return RedirectToAction(nameof(Students));
+            }
+
+            try
+            {
+                var (loginEmail, tempPassword, createdNew) = await ProvisionOrResetStudentAccountAsync(student, resetIfExists: true);
+                var admin = await _userManager.GetUserAsync(User);
+                _context.AuditLogs.Add(new AuditLog
+                {
+                    UserId = admin?.Id ?? string.Empty,
+                    UserEmail = admin?.Email ?? "admin@sunshine.edu",
+                    Action = createdNew ? "ProvisionCredentials" : "ResetCredentials",
+                    EntityName = "Student",
+                    EntityId = id.ToString(),
+                    Details = $"{(createdNew ? "Provisioned" : "Reset")} login credentials for {student.FullName} ({student.StudentNumber})."
+                });
+                await _context.SaveChangesAsync();
+
+                TempData["SuccessMessage"] = $"Login credentials {(createdNew ? "provisioned" : "reset")} for {student.FullName} ({student.StudentNumber}).";
+                TempData["ProvisionedStudentName"] = student.FullName;
+                TempData["ProvisionedStudentNumber"] = student.StudentNumber;
+                TempData["ProvisionedEmail"] = loginEmail;
+                TempData["ProvisionedTempPassword"] = tempPassword;
+            }
+            catch (Exception ex)
+            {
+                TempData["ErrorMessage"] = ex.Message;
+            }
+
+            return RedirectToAction(nameof(StudentDetails), new { id });
         }
 
         [HttpPost]

@@ -18,6 +18,32 @@
     </div>
 </div>
 
+@if (TempData["ProvisionedStudentNumber"] != null)
+{
+    var provRoll = TempData["ProvisionedStudentNumber"]?.ToString();
+    <div class="card border-success bg-success bg-opacity-10 mb-4 shadow-sm">
+        <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <h5 class="fw-bold text-success mb-1">
+                    <i class="bi bi-key-fill me-2"></i>Unique Student Credentials Provisioned for @TempData["ProvisionedStudentName"]
+                </h5>
+                <div class="small text-dark">
+                    <span class="me-3"><strong>Student ID:</strong> <code>@provRoll</code></span>
+                    <span class="me-3"><strong>Login Email:</strong> <code>@TempData["ProvisionedEmail"]</code></span>
+                    @if (TempData["ProvisionedTempPassword"] != null)
+                    {
+                        <span><strong>Initial Password:</strong> <code>@TempData["ProvisionedTempPassword"]</code></span>
+                    }
+                </div>
+            </div>
+            <a asp-area="" asp-controller="Account" asp-action="StudentLogin" asp-route-studentId="@provRoll"
+               class="btn btn-success btn-sm fw-bold">
+                <i class="bi bi-box-arrow-in-right me-1"></i> Open Student Login Window &rarr;
+            </a>
+        </div>
+    </div>
+}
+
 <div class="card ssu-card border shadow-sm">
     <div class="table-responsive">
         <table class="table table-hover align-middle ssu-table mb-0">
