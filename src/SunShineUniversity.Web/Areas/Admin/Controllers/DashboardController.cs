@@ -1,6 +1,5 @@
 using System;
 using System.Linq;
-using System.Security.Cryptography;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -201,18 +200,7 @@ namespace SunShineUniversity.Web.Areas.Admin.Controllers
             return View(apps);
         }
 
-        private static string GenerateTemporaryPassword(string studentNumber)
-        {
-            const string chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789";
-            Span<char> suffix = stackalloc char[4];
-            for (int i = 0; i < suffix.Length; i++)
-            {
-                suffix[i] = chars[RandomNumberGenerator.GetInt32(chars.Length)];
-            }
-
-            string rollSuffix = studentNumber.Split('-').LastOrDefault() ?? "2026";
-            return $"SSU@{rollSuffix}#{new string(suffix)}";
-        }
+        private const string DefaultStudentPassword = "student@123";
 
         private async Task<(string LoginEmail, string TempPassword, bool CreatedNew)> ProvisionOrResetStudentAccountAsync(
             Domain.Entities.Student student,
@@ -225,7 +213,7 @@ namespace SunShineUniversity.Web.Areas.Admin.Controllers
             }
             existingUser ??= await _userManager.FindByEmailAsync(student.Email);
 
-            string tempPassword = GenerateTemporaryPassword(student.StudentNumber);
+            string tempPassword = DefaultStudentPassword;
 
             if (existingUser != null)
             {

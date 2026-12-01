@@ -734,7 +734,7 @@ namespace SunShineUniversity.Infrastructure.Data
                     UserRole = "Student",
                     EmailConfirmed = true
                 };
-                await userManager.CreateAsync(studentUser1, "Student@SSU2026!");
+                await userManager.CreateAsync(studentUser1, "student@123");
                 await userManager.AddToRoleAsync(studentUser1, "Student");
 
                 student1 = new Student
@@ -862,6 +862,54 @@ namespace SunShineUniversity.Infrastructure.Data
                     Status = ApplicationStatus.Submitted,
                     AdminReviewRemarks = "Exceptional academic background and entrance credentials."
                 });
+                await context.SaveChangesAsync();
+            }
+
+            // 12. Ensure every existing enrolled Student has a linked Identity login account
+            var unlinkedStudents = await context.Students
+                .Where(s => string.IsNullOrEmpty(s.UserId))
+                .ToListAsync();
+
+            foreach (var st in unlinkedStudents)
+            {
+                var existingUser = await userManager.FindByEmailAsync(st.Email);
+                if (existingUser == null)
+                {
+                    string loginEmail = string.IsNullOrWhiteSpace(st.Email)
+                        ? $"{st.StudentNumber.ToLowerInvariant()}@sunshine.edu"
+                        : st.Email.Trim();
+
+                    existingUser = new ApplicationUser
+                    {
+                        UserName = loginEmail,
+                        Email = loginEmail,
+                        FullName = st.FullName,
+                        UserRole = "Student",
+                        PersonId = st.Id,
+                        EmailConfirmed = true,
+                        IsActive = true
+                    };
+                    var createRes = await userManager.CreateAsync(existingUser, "student@123");
+                    if (createRes.Succeeded)
+                    {
+                        await userManager.AddToRoleAsync(existingUser, "Student");
+                        st.UserId = existingUser.Id;
+                        st.Email = loginEmail;
+                    }
+                }
+                else
+                {
+                    st.UserId = existingUser.Id;
+                    if (existingUser.PersonId != st.Id)
+                    {
+                        existingUser.PersonId = st.Id;
+                        await userManager.UpdateAsync(existingUser);
+                    }
+                }
+            }
+
+            if (unlinkedStudents.Any())
+            {
                 await context.SaveChangesAsync();
             }
         }

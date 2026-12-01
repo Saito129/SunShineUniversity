@@ -132,7 +132,7 @@ For examiner evaluation, a **1-Click Quick Login Switcher** is provided directly
 
 | Role | Username / Email | Password | Persona & Features to Test |
 | :--- | :--- | :--- | :--- |
-| **Student (Clean)** | `student1@sunshine.edu` | `Student@SSU2026!` | Shubham Sharma: Sem 3, passed prereqs, 0 hold, ready to register courses. |
+| **Student (Clean)** | `student1@sunshine.edu` | `student@123` | Shubham Sharma: Sem 3, passed prereqs, 0 hold, ready to register courses. |
 | **Academic Advisor** | `advisor.cs@sunshine.edu` | `Advisor@SSU2026!` | Dr. Alan Turing: Review, approve, or reject student registration plans. |
 | **Faculty Member** | `faculty.cs@sunshine.edu` | `Faculty@SSU2026!` | Prof. Grace Hopper: View teaching timetable, section roster, mark attendance. |
 | **University Admin** | `admin@sunshine.edu` | `Admin@SSU2026!` | System Administrator: Full system oversight, Chart.js metrics, user management. |
