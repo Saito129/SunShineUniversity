@@ -99,7 +99,7 @@ namespace SunShineUniversity.Tests
 
             var context = new RegistrationContext
             {
-                Student = new Student { Id = 1, FullName = "Maya Lin" },
+                Student = new Student { Id = 1, FullName = "Shubham Sharma" },
                 SelectedOfferings = new List<CourseOffering>
                 {
                     new CourseOffering { Id = 100, CourseId = 20, Course = advancedCourse }
@@ -233,7 +233,7 @@ namespace SunShineUniversity.Tests
             var rule = new RegistrationHoldRule();
             var context = new RegistrationContext
             {
-                Student = new Student { Id = 2, FullName = "Maya Lin" },
+                Student = new Student { Id = 2, FullName = "Ananya Verma" },
                 ActiveHolds = new List<RegistrationHold>
                 {
                     new RegistrationHold

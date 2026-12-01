@@ -118,7 +118,7 @@ namespace SunShineUniversity.Tests
                 IsActive = true
             };
 
-            var student = new Student { Id = 2, FullName = "Maya Lin" };
+            var student = new Student { Id = 2, FullName = "Ananya Verma" };
 
             var hold = new RegistrationHold
             {

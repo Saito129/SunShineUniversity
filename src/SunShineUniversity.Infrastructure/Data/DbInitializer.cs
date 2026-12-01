@@ -803,61 +803,6 @@ namespace SunShineUniversity.Infrastructure.Data
                 await context.SaveChangesAsync();
             }
 
-            // Student 2: Maya Lin (CS-2026-002, Semester 1 Freshman)
-            var studentUser2 = await userManager.FindByEmailAsync("student2@sunshine.edu");
-            if (studentUser2 == null)
-            {
-                studentUser2 = new ApplicationUser
-                {
-                    UserName = "student2@sunshine.edu",
-                    Email = "student2@sunshine.edu",
-                    FullName = "Maya Lin",
-                    UserRole = "Student",
-                    EmailConfirmed = true
-                };
-                await userManager.CreateAsync(studentUser2, "Student@SSU2026!");
-                await userManager.AddToRoleAsync(studentUser2, "Student");
-
-                var student2 = new Student
-                {
-                    UserId = studentUser2.Id,
-                    FullName = "Maya Lin",
-                    Email = "student2@sunshine.edu",
-                    PhoneNumber = "+91 99887 11223",
-                    Address = "Solaris Student Residence Hall 1, Room 102",
-                    StudentNumber = "SSU-2026-002",
-                    ProgrammeId = csProg.Id,
-                    DepartmentId = cseDept.Id,
-                    CurrentSemester = 1,
-                    AdmissionYear = 2026,
-                    StudentStatus = StudentStatus.Active,
-                    CGPA = 0.00m,
-                    EarnedCredits = 0,
-                    AcademicAdvisorId = advisorEntity?.Id,
-                    GuardianName = "David Lin",
-                    GuardianPhone = "+91 99887 11200",
-                    EmergencyContact = "+91 99887 11200"
-                };
-                context.Students.Add(student2);
-                await context.SaveChangesAsync();
-
-                studentUser2.PersonId = student2.Id;
-                await userManager.UpdateAsync(studentUser2);
-
-                // Unpaid invoice for Maya Lin to demonstrate fee hold workflow!
-                context.StudentInvoices.Add(new StudentInvoice
-                {
-                    StudentId = student2.Id,
-                    SemesterId = semester.Id,
-                    InvoiceNumber = "SSU-INV-2026-F-002",
-                    TotalAmount = 67000m,
-                    PaidAmount = 0m,
-                    DueDate = new DateTime(2026, 9, 30, 0, 0, 0, DateTimeKind.Utc),
-                    Status = InvoiceStatus.Unpaid
-                });
-                await context.SaveChangesAsync();
-            }
-
             // 10. Seed Announcements
             if (!await context.Announcements.AnyAsync())
             {

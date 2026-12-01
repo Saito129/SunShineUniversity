@@ -84,19 +84,6 @@
                         </button>
                     </form>
 
-                    <!-- Maya Lin (Student Sem 1) -->
-                    <form asp-action="QuickLogin" method="post" class="w-100">
-                        @Html.AntiForgeryToken()
-                        <input type="hidden" name="demoEmail" value="student2@sunshine.edu" />
-                        <button type="submit" class="btn btn-outline-primary w-100 text-start p-2 d-flex justify-content-between align-items-center">
-                            <div>
-                                <div class="fw-bold">Maya Lin <span class="badge bg-primary ms-1">Student (Freshman)</span></div>
-                                <div class="small text-muted">student2@sunshine.edu • Has unpaid invoice to test Sandbox fee clearance</div>
-                            </div>
-                            <i class="bi bi-chevron-right"></i>
-                        </button>
-                    </form>
-
                     <!-- Dr. Alan Turing (Advisor) -->
                     <form asp-action="QuickLogin" method="post" class="w-100">
                         @Html.AntiForgeryToken()
