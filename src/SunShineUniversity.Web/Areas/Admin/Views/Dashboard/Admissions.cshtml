@@ -2,12 +2,19 @@
 @{
     ViewData["Title"] = "Admissions Review & Conversion - SSU Admin";
     Layout = "_AdminLayout";
+    ApplicationStatus? selectedStatus = ViewBag.SelectedStatus as ApplicationStatus?;
 }
 
-<div class="d-flex justify-content-between align-items-center mb-4">
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
     <div>
         <h2 class="fw-bold text-dark mb-0">Admissions Review & Enrollment</h2>
-        <p class="text-muted small mb-0">Process applicant applications and convert accepted candidates into active students</p>
+        <p class="text-muted small mb-0">Process applicant applications: accept candidates into active students or reject ineligible applications</p>
+    </div>
+    <div class="btn-group btn-group-sm" role="group" aria-label="Application status filter">
+        <a asp-action="Admissions" class="btn @(selectedStatus == null ? "btn-primary" : "btn-outline-primary")">All</a>
+        <a asp-action="Admissions" asp-route-status="@ApplicationStatus.Submitted" class="btn @(selectedStatus == ApplicationStatus.Submitted ? "btn-warning text-dark" : "btn-outline-secondary")">Submitted</a>
+        <a asp-action="Admissions" asp-route-status="@ApplicationStatus.Accepted" class="btn @(selectedStatus == ApplicationStatus.Accepted ? "btn-success" : "btn-outline-success")">Accepted</a>
+        <a asp-action="Admissions" asp-route-status="@ApplicationStatus.Rejected" class="btn @(selectedStatus == ApplicationStatus.Rejected ? "btn-danger" : "btn-outline-danger")">Rejected</a>
     </div>
 </div>
 
@@ -48,27 +55,52 @@
                             {
                                 <span class="badge bg-danger">Rejected</span>
                             }
+                            else if (app.Status == ApplicationStatus.Withdrawn)
+                            {
+                                <span class="badge bg-secondary">Withdrawn</span>
+                            }
                             else
                             {
-                                <span class="badge bg-warning text-dark">Under Review</span>
+                                <span class="badge bg-warning text-dark">@app.Status</span>
                             }
                         </td>
                         <td>
-                            @if (app.Status != ApplicationStatus.Accepted)
-                            {
-                                <form asp-action="AcceptApplicant" method="post" class="d-inline" onsubmit="return confirm('Accept this applicant and automatically provision an official SSU Student Profile and Roll Number?');">
-                                    @Html.AntiForgeryToken()
-                                    <input type="hidden" name="id" value="@app.Id" />
-                                    <button type="submit" class="btn btn-sm btn-success fw-bold">
-                                        <i class="bi bi-person-check-fill me-1"></i> Accept & Convert
-                                    </button>
-                                </form>
-                            }
-                            else
+                            @if (app.Status == ApplicationStatus.Accepted)
                             {
                                 <span class="text-success small fw-semibold">
                                     <i class="bi bi-check-circle-fill me-1"></i> Student ID Provisioned
                                 </span>
+                            }
+                            else if (app.Status == ApplicationStatus.Rejected)
+                            {
+                                <div class="text-danger small">
+                                    <i class="bi bi-x-circle-fill me-1"></i> <strong>Rejected</strong>
+                                    @if (!string.IsNullOrWhiteSpace(app.AdminReviewRemarks))
+                                    {
+                                        <div class="text-muted" style="font-size: 0.78rem;">@app.AdminReviewRemarks</div>
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="d-flex flex-wrap gap-2">
+                                    <form asp-action="AcceptApplicant" method="post" class="d-inline" onsubmit="return confirm('Accept this applicant and automatically provision an official SSU Student Profile and Roll Number?');">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@app.Id" />
+                                        <button type="submit" class="btn btn-sm btn-success fw-bold">
+                                            <i class="bi bi-person-check-fill me-1"></i> Accept & Convert
+                                        </button>
+                                    </form>
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-danger fw-bold"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#rejectApplicationModal"
+                                            data-app-id="@app.Id"
+                                            data-app-name="@app.FullName"
+                                            data-app-number="@app.ApplicationNumber">
+                                        <i class="bi bi-x-circle-fill me-1"></i> Reject
+                                    </button>
+                                </div>
                             }
                         </td>
                     </tr>
@@ -77,3 +109,53 @@
         </table>
     </div>
 </div>
+
+<!-- Reject Application Modal -->
+<div class="modal fade" id="rejectApplicationModal" tabindex="-1" aria-labelledby="rejectModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form asp-action="RejectApplicant" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" id="rejectAppId" />
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title fw-bold" id="rejectModalLabel">
+                        <i class="bi bi-x-octagon-fill me-2"></i>Reject Admission Application
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="small text-muted mb-3">
+                        You are rejecting application <strong id="rejectAppNumber" class="text-dark"></strong> for
+                        <strong id="rejectAppName" class="text-dark"></strong>.
+                    </p>
+                    <div class="mb-2">
+                        <label for="rejectRemarks" class="form-label fw-semibold small">Committee Rejection Remarks (visible to applicant)</label>
+                        <textarea name="remarks" id="rejectRemarks" rows="3" class="form-control"
+                                  placeholder="e.g., Does not meet minimum eligibility threshold for this intake."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-danger btn-sm fw-bold">
+                        <i class="bi bi-x-circle-fill me-1"></i> Confirm Rejection
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const rejectModal = document.getElementById('rejectApplicationModal');
+        if (rejectModal) {
+            rejectModal.addEventListener('show.bs.modal', function (event) {
+                const button = event.relatedTarget;
+                document.getElementById('rejectAppId').value = button.getAttribute('data-app-id');
+                document.getElementById('rejectAppName').textContent = button.getAttribute('data-app-name');
+                document.getElementById('rejectAppNumber').textContent = button.getAttribute('data-app-number');
+                document.getElementById('rejectRemarks').value = '';
+            });
+        }
+    </script>
+}

@@ -61,11 +61,32 @@
                         <td>Semester @s.CurrentSemester</td>
                         <td class="fw-bold text-primary">@s.CGPA.ToString("0.00")</td>
                         <td class="small">@(s.AcademicAdvisor?.FullName ?? "Unassigned")</td>
-                        <td><span class="badge bg-success">@s.StudentStatus</span></td>
                         <td>
-                            <a asp-action="StudentDetails" asp-route-id="@s.Id" class="btn btn-sm btn-outline-primary">
-                                Details &rarr;
-                            </a>
+                            @{
+                                string statusBadge = s.StudentStatus switch
+                                {
+                                    StudentStatus.Active => "bg-success",
+                                    StudentStatus.Probation => "bg-warning text-dark",
+                                    StudentStatus.Graduated => "bg-info text-dark",
+                                    _ => "bg-danger"
+                                };
+                            }
+                            <span class="badge @statusBadge">@s.StudentStatus</span>
+                        </td>
+                        <td>
+                            <div class="d-flex gap-2 align-items-center">
+                                <a asp-action="StudentDetails" asp-route-id="@s.Id" class="btn btn-sm btn-outline-primary">
+                                    Details &rarr;
+                                </a>
+                                <form asp-action="RemoveStudent" method="post" class="d-inline"
+                                      onsubmit="return confirm('Permanently remove @s.FullName (@s.StudentNumber) and all associated records? This action cannot be undone.');">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@s.Id" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Remove Student">
+                                        <i class="bi bi-trash3 me-1"></i> Remove
+                                    </button>
+                                </form>
+                            </div>
                         </td>
                     </tr>
                 }

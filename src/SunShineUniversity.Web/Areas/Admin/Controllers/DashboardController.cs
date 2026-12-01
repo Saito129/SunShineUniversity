@@ -75,6 +75,89 @@ namespace SunShineUniversity.Web.Areas.Admin.Controllers
             return View(student);
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdateStudentStatus(int id, StudentStatus status)
+        {
+            var student = await _studentService.GetStudentByIdAsync(id);
+            if (student == null)
+            {
+                TempData["ErrorMessage"] = "Student record not found.";
+                return RedirectToAction(nameof(Students));
+            }
+
+            if (await _studentService.UpdateStudentStatusAsync(id, status))
+            {
+                var admin = await _userManager.GetUserAsync(User);
+                _context.AuditLogs.Add(new AuditLog
+                {
+                    UserId = admin?.Id ?? string.Empty,
+                    UserEmail = admin?.Email ?? "admin@sunshine.edu",
+                    Action = "UpdateStudentStatus",
+                    EntityName = "Student",
+                    EntityId = id.ToString(),
+                    Details = $"Updated status of {student.FullName} ({student.StudentNumber}) to {status}."
+                });
+                await _context.SaveChangesAsync();
+
+                TempData["SuccessMessage"] = $"Updated status for '{student.FullName}' ({student.StudentNumber}) to {status}.";
+            }
+            else
+            {
+                TempData["ErrorMessage"] = "Unable to update student status.";
+            }
+
+            return RedirectToAction(nameof(StudentDetails), new { id });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> RemoveStudent(int id)
+        {
+            var student = await _studentService.GetStudentByIdAsync(id);
+            if (student == null)
+            {
+                TempData["ErrorMessage"] = "Student record not found.";
+                return RedirectToAction(nameof(Students));
+            }
+
+            string fullName = student.FullName;
+            string studentNumber = student.StudentNumber;
+            string userId = student.UserId;
+
+            if (await _studentService.RemoveStudentAsync(id))
+            {
+                if (!string.IsNullOrWhiteSpace(userId))
+                {
+                    var appUser = await _userManager.FindByIdAsync(userId);
+                    if (appUser != null)
+                    {
+                        await _userManager.DeleteAsync(appUser);
+                    }
+                }
+
+                var admin = await _userManager.GetUserAsync(User);
+                _context.AuditLogs.Add(new AuditLog
+                {
+                    UserId = admin?.Id ?? string.Empty,
+                    UserEmail = admin?.Email ?? "admin@sunshine.edu",
+                    Action = "RemoveStudent",
+                    EntityName = "Student",
+                    EntityId = id.ToString(),
+                    Details = $"Removed student {fullName} ({studentNumber}) and cleaned up associated records."
+                });
+                await _context.SaveChangesAsync();
+
+                TempData["SuccessMessage"] = $"Student '{fullName}' ({studentNumber}) has been removed from the system.";
+            }
+            else
+            {
+                TempData["ErrorMessage"] = $"Unable to remove student '{fullName}'.";
+            }
+
+            return RedirectToAction(nameof(Students));
+        }
+
         public async Task<IActionResult> Faculty()
         {
             var facultyList = await _facultyService.GetAllFacultyAsync();
@@ -125,6 +208,47 @@ namespace SunShineUniversity.Web.Areas.Admin.Controllers
             {
                 var student = await _admissionService.ConvertApplicantToStudentAsync(id);
                 TempData["SuccessMessage"] = $"Applicant successfully accepted! New student record created with Student ID: {student.StudentNumber}.";
+            }
+            catch (Exception ex)
+            {
+                TempData["ErrorMessage"] = ex.Message;
+            }
+
+            return RedirectToAction(nameof(Admissions));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> RejectApplicant(int id, string? remarks = null)
+        {
+            try
+            {
+                var user = await _userManager.GetUserAsync(User);
+                string reviewedBy = user?.FullName ?? "Administrator";
+                string reviewRemarks = string.IsNullOrWhiteSpace(remarks)
+                    ? "Application rejected by Admissions Administration."
+                    : remarks.Trim();
+
+                bool updated = await _admissionService.ReviewApplicationAsync(id, ApplicationStatus.Rejected, reviewRemarks, reviewedBy);
+                if (updated)
+                {
+                    _context.AuditLogs.Add(new AuditLog
+                    {
+                        UserId = user?.Id ?? string.Empty,
+                        UserEmail = user?.Email ?? "admin@sunshine.edu",
+                        Action = "RejectApplication",
+                        EntityName = "AdmissionApplication",
+                        EntityId = id.ToString(),
+                        Details = $"Rejected admission application ID {id}. Remarks: {reviewRemarks}"
+                    });
+                    await _context.SaveChangesAsync();
+
+                    TempData["SuccessMessage"] = "Admission application has been rejected.";
+                }
+                else
+                {
+                    TempData["ErrorMessage"] = "Admission application not found.";
+                }
             }
             catch (Exception ex)
             {

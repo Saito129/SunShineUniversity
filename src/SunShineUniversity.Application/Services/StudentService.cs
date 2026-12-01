@@ -124,5 +124,123 @@ namespace SunShineUniversity.Application.Services
 
             return await _context.SaveChangesAsync() > 0;
         }
+
+        public async Task<bool> UpdateStudentStatusAsync(int studentId, StudentStatus status)
+        {
+            var student = await _context.Students.FindAsync(studentId);
+            if (student == null) return false;
+
+            student.StudentStatus = status;
+            student.UpdatedAt = DateTime.UtcNow;
+            return await _context.SaveChangesAsync() > 0;
+        }
+
+        public async Task<bool> RemoveStudentAsync(int studentId)
+        {
+            var student = await _context.Students.FirstOrDefaultAsync(s => s.Id == studentId);
+            if (student == null) return false;
+
+            // 1. Clean up registrations, items, change requests, and release finalized seats
+            var registrations = await _context.StudentRegistrations
+                .Include(r => r.Items)
+                    .ThenInclude(i => i.CourseOffering)
+                .Include(r => r.ChangeRequests)
+                .Where(r => r.StudentId == studentId)
+                .ToListAsync();
+
+            foreach (var reg in registrations)
+            {
+                if (reg.IsFinalized)
+                {
+                    foreach (var item in reg.Items)
+                    {
+                        if (item.Status == RegistrationItemStatus.Registered &&
+                            item.CourseOffering != null &&
+                            item.CourseOffering.EnrolledCount > 0)
+                        {
+                            item.CourseOffering.EnrolledCount--;
+                        }
+                    }
+                }
+
+                if (reg.ChangeRequests.Any())
+                {
+                    _context.RegistrationChangeRequests.RemoveRange(reg.ChangeRequests);
+                }
+
+                if (reg.Items.Any())
+                {
+                    _context.RegistrationItems.RemoveRange(reg.Items);
+                }
+            }
+
+            if (registrations.Any())
+            {
+                _context.StudentRegistrations.RemoveRange(registrations);
+            }
+
+            // 2. Clean up dependent academic, attendance, waitlist, hold, and document records
+            var waitlists = await _context.WaitlistEntries.Where(w => w.StudentId == studentId).ToListAsync();
+            if (waitlists.Any()) _context.WaitlistEntries.RemoveRange(waitlists);
+
+            var attendance = await _context.AttendanceRecords.Where(a => a.StudentId == studentId).ToListAsync();
+            if (attendance.Any()) _context.AttendanceRecords.RemoveRange(attendance);
+
+            var docRequests = await _context.DocumentRequests.Where(d => d.StudentId == studentId).ToListAsync();
+            if (docRequests.Any()) _context.DocumentRequests.RemoveRange(docRequests);
+
+            var holds = await _context.RegistrationHolds.Where(h => h.StudentId == studentId).ToListAsync();
+            if (holds.Any()) _context.RegistrationHolds.RemoveRange(holds);
+
+            var academicRecords = await _context.StudentAcademicRecords.Where(ar => ar.StudentId == studentId).ToListAsync();
+            if (academicRecords.Any()) _context.StudentAcademicRecords.RemoveRange(academicRecords);
+
+            // 3. Clean up billing records (payments before invoices)
+            var invoices = await _context.StudentInvoices
+                .Include(i => i.Payments)
+                .Where(i => i.StudentId == studentId)
+                .ToListAsync();
+
+            foreach (var inv in invoices)
+            {
+                if (inv.Payments.Any())
+                {
+                    _context.PaymentRecords.RemoveRange(inv.Payments);
+                }
+            }
+
+            if (invoices.Any())
+            {
+                _context.StudentInvoices.RemoveRange(invoices);
+            }
+
+            // 4. Detach any converted AdmissionApplication reference (NoAction FK)
+            var convertedApps = await _context.AdmissionApplications
+                .Where(a => a.ConvertedStudentId == studentId)
+                .ToListAsync();
+
+            foreach (var app in convertedApps)
+            {
+                app.ConvertedStudentId = null;
+                app.Status = ApplicationStatus.Withdrawn;
+                app.AdminReviewRemarks = "Enrolled student record removed by Administration.";
+                app.DecisionDate = DateTime.UtcNow;
+            }
+
+            // 5. Clean up notifications linked to the student's Identity user
+            if (!string.IsNullOrWhiteSpace(student.UserId))
+            {
+                var notifications = await _context.Notifications
+                    .Where(n => n.UserId == student.UserId)
+                    .ToListAsync();
+                if (notifications.Any())
+                {
+                    _context.Notifications.RemoveRange(notifications);
+                }
+            }
+
+            _context.Students.Remove(student);
+            return await _context.SaveChangesAsync() > 0;
+        }
     }
 }

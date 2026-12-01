@@ -13,7 +13,26 @@
         <h2 class="fw-bold text-dark mb-0">Student Profile: @Model.FullName</h2>
         <p class="text-muted small mb-0">Roll Number: <strong>@Model.StudentNumber</strong> • @Model.Programme?.Name</p>
     </div>
-    <span class="badge bg-success fs-6 px-3 py-2">@Model.StudentStatus</span>
+    <div class="d-flex align-items-center gap-2">
+        @{
+            string statusBadge = Model.StudentStatus switch
+            {
+                StudentStatus.Active => "bg-success",
+                StudentStatus.Probation => "bg-warning text-dark",
+                StudentStatus.Graduated => "bg-info text-dark",
+                _ => "bg-danger"
+            };
+        }
+        <span class="badge @statusBadge fs-6 px-3 py-2">@Model.StudentStatus</span>
+        <form asp-action="RemoveStudent" method="post" class="d-inline"
+              onsubmit="return confirm('Permanently remove @Model.FullName (@Model.StudentNumber) and all associated academic, registration, and billing records? This action cannot be undone.');">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" value="@Model.Id" />
+            <button type="submit" class="btn btn-danger btn-sm fw-bold">
+                <i class="bi bi-person-x-fill me-1"></i> Remove Student
+            </button>
+        </form>
+    </div>
 </div>
 
 <div class="row g-4 mb-4">
@@ -90,7 +109,7 @@
     </div>
 
     <div class="col-lg-4">
-        <div class="card ssu-card border shadow-sm p-4">
+        <div class="card ssu-card border shadow-sm p-4 mb-4">
             <h5 class="fw-bold mb-3 border-bottom pb-2 text-dark">Active Holds</h5>
             @if (!holds.Any())
             {
@@ -107,6 +126,19 @@
                     }
                 </div>
             }
+        </div>
+
+        <div class="card ssu-card border shadow-sm p-4">
+            <h5 class="fw-bold mb-3 border-bottom pb-2 text-dark">Enrollment Status Governance</h5>
+            <form asp-action="UpdateStudentStatus" method="post" class="d-flex flex-column gap-2">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model.Id" />
+                <label class="form-label small text-muted mb-0">Change Student Status</label>
+                <select name="status" class="form-select form-select-sm" asp-for="StudentStatus" asp-items="Html.GetEnumSelectList<StudentStatus>()"></select>
+                <button type="submit" class="btn btn-sm btn-outline-primary fw-semibold mt-1">
+                    <i class="bi bi-arrow-repeat me-1"></i> Update Status
+                </button>
+            </form>
         </div>
     </div>
 </div>

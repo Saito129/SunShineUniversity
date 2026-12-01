@@ -275,6 +275,11 @@ namespace SunShineUniversity.Application.Services
             var app = await _context.AdmissionApplications.FindAsync(applicationId);
             if (app == null) return false;
 
+            if (app.Status == ApplicationStatus.Accepted && status == ApplicationStatus.Rejected)
+            {
+                throw new InvalidOperationException("Accepted applications already converted to an enrolled student cannot be rejected. Remove the student record instead.");
+            }
+
             app.Status = status;
             app.AdminReviewRemarks = remarks;
             app.ReviewedBy = reviewedBy;
@@ -290,6 +295,10 @@ namespace SunShineUniversity.Application.Services
                 .FirstOrDefaultAsync(a => a.Id == applicationId);
 
             if (app == null) throw new InvalidOperationException("Application not found.");
+            if (app.Status == ApplicationStatus.Rejected)
+            {
+                throw new InvalidOperationException("A rejected application cannot be accepted and converted into an enrolled student.");
+            }
             if (app.ConvertedStudentId.HasValue)
             {
                 var existingStudent = await _context.Students.FindAsync(app.ConvertedStudentId.Value);
