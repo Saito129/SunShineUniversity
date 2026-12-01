@@ -21,9 +21,9 @@ namespace SunShineUniversity.Tests
             // Arrange
             Person student = new Student
             {
-                FullName = "Alex Rivera",
+                FullName = "Shubham Sharma",
                 StudentNumber = "SSU-2026-CS-001",
-                Email = "alex.rivera@sunshine.edu",
+                Email = "shubham.sharma@sunshine.edu",
                 CGPA = 3.85m,
                 EarnedCredits = 45,
                 StudentStatus = StudentStatus.Active
@@ -35,7 +35,7 @@ namespace SunShineUniversity.Tests
             string identifier = student.GetFormattedIdentifier();
 
             // Assert
-            Assert.Equal("Alex Rivera (Student: SSU-2026-CS-001)", displayTitle);
+            Assert.Equal("Shubham Sharma (Student: SSU-2026-CS-001)", displayTitle);
             Assert.Contains("Active", roleSummary);
             Assert.Contains("Semester 1", roleSummary);
             Assert.True(student is Student);

@@ -30,7 +30,7 @@ namespace SunShineUniversity.Tests
             var rule = new CreditLimitRule();
             var context = new RegistrationContext
             {
-                Student = new Student { Id = 1, FullName = "Alex Rivera" },
+                Student = new Student { Id = 1, FullName = "Shubham Sharma" },
                 MinAllowedCredits = 12,
                 MaxAllowedCredits = 21,
                 SelectedOfferings = new List<CourseOffering>
@@ -58,7 +58,7 @@ namespace SunShineUniversity.Tests
             var rule = new CreditLimitRule();
             var context = new RegistrationContext
             {
-                Student = new Student { Id = 1, FullName = "Alex Rivera" },
+                Student = new Student { Id = 1, FullName = "Shubham Sharma" },
                 MinAllowedCredits = 12,
                 MaxAllowedCredits = 16,
                 SelectedOfferings = new List<CourseOffering>
@@ -136,7 +136,7 @@ namespace SunShineUniversity.Tests
 
             var context = new RegistrationContext
             {
-                Student = new Student { Id = 1, FullName = "Alex Rivera" },
+                Student = new Student { Id = 1, FullName = "Shubham Sharma" },
                 SelectedOfferings = new List<CourseOffering>
                 {
                     new CourseOffering { Id = 100, CourseId = 20, Course = advancedCourse }

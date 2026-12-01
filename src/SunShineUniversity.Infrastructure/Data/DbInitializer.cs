@@ -721,7 +721,7 @@ namespace SunShineUniversity.Infrastructure.Data
             }
 
             // 9. Seed Demonstration Students
-            // Student 1: Alex Rivera (CS-2026-001, Semester 3, passed CS101, CS102, CS201)
+            // Student 1: Shubham Sharma (CS-2026-001, Semester 3, passed CS101, CS102, CS201)
             var studentUser1 = await userManager.FindByEmailAsync("student1@sunshine.edu");
             Student? student1 = null;
             if (studentUser1 == null)
@@ -730,7 +730,7 @@ namespace SunShineUniversity.Infrastructure.Data
                 {
                     UserName = "student1@sunshine.edu",
                     Email = "student1@sunshine.edu",
-                    FullName = "Alex Rivera",
+                    FullName = "Shubham Sharma",
                     UserRole = "Student",
                     EmailConfirmed = true
                 };
@@ -740,7 +740,7 @@ namespace SunShineUniversity.Infrastructure.Data
                 student1 = new Student
                 {
                     UserId = studentUser1.Id,
-                    FullName = "Alex Rivera",
+                    FullName = "Shubham Sharma",
                     Email = "student1@sunshine.edu",
                     PhoneNumber = "+91 99887 76655",
                     Address = "Solaris Student Residence Hall 3, Room 314",
@@ -753,7 +753,7 @@ namespace SunShineUniversity.Infrastructure.Data
                     CGPA = 3.85m,
                     EarnedCredits = 42,
                     AcademicAdvisorId = advisorEntity?.Id,
-                    GuardianName = "Robert Rivera",
+                    GuardianName = "Rajesh Sharma",
                     GuardianPhone = "+91 99887 76600",
                     EmergencyContact = "+91 99887 76600"
                 };
@@ -763,7 +763,7 @@ namespace SunShineUniversity.Infrastructure.Data
                 studentUser1.PersonId = student1.Id;
                 await userManager.UpdateAsync(studentUser1);
 
-                // Add Passed Academic History for Alex Rivera (passed CS101, CS102, CS201)
+                // Add Passed Academic History for Shubham Sharma (passed CS101, CS102, CS201)
                 var cs101 = await context.Courses.FirstAsync(c => c.Code == "CS101");
                 var cs102 = await context.Courses.FirstAsync(c => c.Code == "CS102");
                 var cs201 = await context.Courses.FirstAsync(c => c.Code == "CS201");
@@ -776,7 +776,7 @@ namespace SunShineUniversity.Infrastructure.Data
                     new StudentAcademicRecord { StudentId = student1.Id, CourseId = cs201.Id, SemesterId = semester.Id, SemesterNumber = 2, CreditsEarned = 4, Marks = 90m, LetterGrade = "A+", GradePoints = 4.0m, IsPassed = true }
                 );
 
-                // Seed Invoice for Alex Rivera
+                // Seed Invoice for Shubham Sharma
                 var invoice = new StudentInvoice
                 {
                     StudentId = student1.Id,

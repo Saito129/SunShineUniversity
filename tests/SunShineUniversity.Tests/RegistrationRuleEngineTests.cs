@@ -39,7 +39,7 @@ namespace SunShineUniversity.Tests
                 IsActive = true
             };
 
-            var student = new Student { Id = 1, FullName = "Alex Rivera" };
+            var student = new Student { Id = 1, FullName = "Shubham Sharma" };
 
             var course1 = new Course { Id = 1, Code = "CS101", Credits = 4 };
             var course2 = new Course { Id = 2, Code = "MAT101", Credits = 4 };
